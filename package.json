@@ -1,0 +1,29 @@
+{
+  "name": "express",
+  "version": "1.0.0",
+  "description": "Gantlett",
+  "homepage": "https://github.com/z3brick/Ganttlet#readme",
+  "bugs": {
+    "url": "https://github.com/z3brick/Ganttlet/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/z3brick/Ganttlet.git"
+  },
+  "license": "ISC",
+  "author": "GGCSNPSLT",
+  "type": "commonjs",
+  "main": "app.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "test",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "hbs": "^4.4.0",
+    "nodemon": "^3.1.14"
+  }
+}

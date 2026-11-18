@@ -1,6 +1,7 @@
 # Projet Web : Diagramme de Gantt
 
 <a href="https://r1-02-devweb.netlify.app/docs/Projets/18-2-projet-libre">Sujet global</a>
+Groupe : GGCSNPSLT (Les Gentils Gens Créateurs de Solutions Numériques Pratiques Sur La Toile)
 
 ## Pitch
 
@@ -25,7 +26,7 @@ Application web de gestion de projet sous la forme d'un diagramme de Gantt. Avec
 
 - Relations 1-N :
 _Names_, _Programs_, _Possess_, _Contains in subtasks_ : A task can be the parent of **0 -> 9** tasks, and a task can be the cild of **0 -> n** tasks
-- Relation N-N : 
+- Relation N-N : _Labelize_
 
 ### Entitees A et B
 1. Entite A : _Project_
