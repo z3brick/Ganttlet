@@ -44,7 +44,7 @@ _Names_, _Programs_, _Possess_, _Contains in subtasks_ : A task can be the paren
 - F9  : B : modification nom de la tâche, date de début et de fin, résumé, liste des tâches enfant (ajout, suppression, modification), état.
 - F10 : B : suppression de la tâche. (TODO : doit modifier le WBS de chaque tâche soeurs, et supprimer les enfants)
 
-### Contenu du seed
+### Contenu du seed ⚠️ **LES REQUÊTES DE CREATION ET DE REMPLISSAGE NE SONT PAS A JOUR**
 - **Création de tables** :
 ```
 CREATE DATABASE IF NOT EXISTS task_manager
