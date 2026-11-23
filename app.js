@@ -12,6 +12,15 @@ hbs.registerPartials(path.join(__dirname, "views", "partials")); // On définit 
 // Configuration of static files
 app.use(express.static("public"));
 
+// Routing
+const labels = require('./controllers/LabelsController');
+const projects = require('./controllers/ProjectsController');
+const tasks = require('./controllers/TasksController');
+
+app.use("/labels", labels);
+app.use("/projects", projects);
+app.use("/tasks", tasks);
+
 app.get("/", (req, res) => {
     res.render('index');
 });
