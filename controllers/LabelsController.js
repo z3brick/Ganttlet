@@ -1,3 +1,5 @@
+// Labels controller
+
 const express = require('express');
 const router = express.Router();
 
@@ -12,9 +14,25 @@ router.use(timeLog);
 router.get('/', (req, res) => {
   res.send('Labels home page');
 });
-// define the about route
-router.get('/about', (req, res) => {
-  res.send('About labels');
+
+// define the label creation route
+router.post('/', (req, res) => {
+  res.send('new label creation');
+});
+
+// define a single label page route
+router.get('/:id', (req, res) => {
+  res.send('About label : ' + req.params.id);
+});
+
+// define an update label route
+router.post('/:id', (req, res) => {
+  res.send('Update label : ' + req.params.id);
+});
+
+// define a delete label route
+router.post('/:id/delete', (req, res) => {
+  res.send('Delete label : ' + req.params.id);
 });
 
 module.exports = router;

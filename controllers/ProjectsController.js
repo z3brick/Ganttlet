@@ -1,3 +1,5 @@
+// Projects controller
+
 const express = require('express');
 const router = express.Router();
 
@@ -12,9 +14,25 @@ router.use(timeLog);
 router.get('/', (req, res) => {
   res.send('Projects home page');
 });
-// define the about route
-router.get('/about', (req, res) => {
-  res.send('About projects');
+
+// define the project creation route
+router.post('/', (req, res) => {
+  res.send('New project creation');
+});
+
+// define a single project page route
+router.get('/:id', (req, res) => {
+  res.send('About project : ' + req.params.id);
+});
+
+// define an update project route
+router.post('/:id', (req, res) => {
+  res.send('Update project : ' + req.params.id);
+});
+
+// define a delete project route
+router.post('/:id/delete', (req, res) => {
+  res.send('Delete project : ' + req.params.id);
 });
 
 module.exports = router;
