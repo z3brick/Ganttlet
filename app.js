@@ -25,6 +25,16 @@ app.get("/", (req, res) => {
     res.render('index');
 });
 
+// TODO : redirect to 404 not found
+app.all(`*splat`, (req,res) => {
+    res.render("404");
+});
+
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(err.status || 500).send("Quelque chose s'est mal passé ! mb thx to Macron");
+});
+
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });

@@ -40,4 +40,13 @@ router.post('/:project/:id/delete', (req, res) => {
   res.send('Delete task : ' + req.params.id + ' from project : ' + req.params.project);
 });
 
+router.all(`*splat`, (req,res) => {
+    res.render("404");
+});
+
+router.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(500).send("Quelque chose s'est mal passé ! mb thx to Macron");
+});
+
 module.exports = router;
