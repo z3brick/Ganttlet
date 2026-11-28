@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795861539915,
+      "tag": "0000_TESTcreate_tasks_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795862762645,
+      "tag": "0001_TESTSchemaMCDWithoutRelations",
+      "breakpoints": true
+    }
+  ]
+}
