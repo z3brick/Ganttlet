@@ -50,6 +50,20 @@
       "when": 1795877309123,
       "tag": "0006_create_state_table",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795877969952,
+      "tag": "0007_update_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795878049578,
+      "tag": "0008_create_labelize_table",
+      "breakpoints": true
     }
   ]
 }

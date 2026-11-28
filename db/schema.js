@@ -6,7 +6,8 @@ const task = sqliteTable("task", {
     WBS: text("WBS").notNull(),
     name: text("name").notNull(),
     resume: text("resume"),
-    parent: integer("parent").references(() => task.id)
+    parent: integer("parent").references(() => task.id),
+    label_id: integer("label_id").references(() => labelize.label_id)
 });
 
 const taskPeriod = sqliteTable("task_period", {
@@ -29,7 +30,7 @@ const label = sqliteTable("label", {
     id: integer("id").primaryKey({ autoIncrement: true}),
     name: text("name").notNull(),
     color: text("color").notNull().default("#898989"),
-    task_id: integer("task_id").references(() => task.id)
+    task_id: integer("task_id").references(() => labelize.task_id)
 });
 
 const project = sqliteTable("project", {
@@ -49,4 +50,9 @@ const state = sqliteTable("state", {
     project_id: integer("project_id").references(() => project.id)
 });
 
-module.exports = { task, taskPeriod, recurTaskPeriod, label, project, state };
+const labelize = sqliteTable("labelize", {
+    task_id: integer("task_id").references(() => task.id),
+    label_id: integer("label_id").references(() => label.id)
+});
+
+module.exports = { task, taskPeriod, recurTaskPeriod, label, project, state, labelize };
