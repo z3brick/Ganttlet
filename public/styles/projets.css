@@ -1,0 +1,101 @@
+/* ---------- Projets ---------- */
+/* (utilise aussi .field et "main > .card + .card" définis pour la page labels) */
+
+textarea.field{ resize: vertical; min-height: 5rem; }
+select.field{ cursor: pointer; }
+
+.project-form{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    align-items: end;
+}
+.project-form__field{ display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; font-weight: 600; }
+.project-form__field > span{ color: var(--muted); }
+.project-form__field .field{ font-weight: 400; }
+.project-form__field--wide{ grid-column: span 2; }
+.project-form__field--full{ grid-column: 1 / -1; }
+.project-form .btn{ justify-self: start; }
+
+.project-list{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.project-item{
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    padding: 1.1rem;
+    background: var(--white);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    transition: box-shadow .15s, transform .15s;
+}
+.project-item:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--black1) 8%, transparent);
+}
+.project-item__head{ display: flex; align-items: center; justify-content: space-between; }
+.project-item__name{ margin: 0; font-size: 1.1rem; line-height: 1.3; }
+.project-item__name a{ color: var(--black1); text-decoration: none; }
+.project-item__name a:hover{ text-decoration: underline; text-decoration-color: var(--teal); text-underline-offset: 3px; }
+.project-item__resume{
+    margin: 0;
+    color: var(--muted);
+    font-size: .9rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.project-item__meta{
+    display: flex;
+    gap: 1.25rem;
+    margin: .25rem 0 .5rem;
+    font-size: .8rem;
+}
+.project-item__meta dt{ color: var(--muted); }
+.project-item__meta dd{ margin: 0; font-weight: 600; }
+.project-item .btn{ margin-top: auto; align-self: flex-start; }
+
+/* Badge d'état : le libellé vient de data-state, pas besoin de helper Handlebars */
+.badge{
+    display: inline-block;
+    padding: .15rem .7rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+    background: var(--lightTeal);
+    box-shadow: inset 0 0 0 1.5px var(--teal);
+}
+.badge[data-state="PLANNED"]::after{ content: "Planifié"; }
+.badge[data-state="ACTIVE"]{ background: var(--teal); box-shadow: none; }
+.badge[data-state="ACTIVE"]::after{ content: "En cours"; }
+.badge[data-state="COMPLETED"]{ background: var(--white3); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--muted); }
+.badge[data-state="COMPLETED"]::after{ content: "Terminé"; }
+.badge[data-state="ARCHIVED"]{ background: var(--white4); box-shadow: none; color: var(--muted); }
+.badge[data-state="ARCHIVED"]::after{ content: "Archivé"; }
+
+/* Bouton favori */
+.fav{
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .15s, color .15s, transform .15s;
+}
+.fav:hover{ background: var(--lightSalmon); color: var(--black1); transform: scale(1.1); }
+.fav.is-fav{ color: var(--salmon); }
+.fav:focus-visible{ outline: 3px solid var(--teal); outline-offset: 2px; }
+
+@media (max-width: 560px){
+    .project-form__field--wide{ grid-column: 1 / -1; }
+}

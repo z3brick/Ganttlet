@@ -1,22 +1,64 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>Ganttlet</title>
-    <link rel="stylesheet" href="styles/main.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ganttlet</title>
+  <link rel="stylesheet" href="styles/style.css">
 </head>
 <body>
+  {{> header}}
 
-    {{> header}}
+  <main>
+    <section class="hero">
+      <h1>Vos projets favoris</h1>
+    </section>
 
-    <main>
-        <h1>Bienvenu sur Ganttlet</h1>
-        <div class="calendar">
-            <p>teeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee</p>
+    <section class="card" aria-labelledby="gantt-heading">
+      <h2 id="gantt-heading" class="card__title">Projets favoris</h2>
+
+      {{#if projects.length}}
+        <div class="gantt-toolbar">
+          <div class="gantt-nav">
+            <button type="button" class="btn btn--ghost btn--icon" data-action="prev" aria-label="Période précédente"><</button>
+            <button type="button" class="btn btn--ghost" data-action="today">Aujourd'hui</button>
+            <button type="button" class="btn btn--ghost btn--icon" data-action="next" aria-label="Période suivante">></button>
+          </div>
+
+          <span class="gantt-title" id="gantt-title" aria-live="polite"></span>
+
+          <div class="segmented" role="group" aria-label="Échelle de temps">
+            <button type="button" data-view="month" aria-pressed="false">Mois</button>
+            <button type="button" data-view="quarter" aria-pressed="true">Trimestre</button>
+            <button type="button" data-view="semester" aria-pressed="false">Semestre</button>
+            <button type="button" data-view="year" aria-pressed="false">Année</button>
+          </div>
         </div>
-    </main>
 
-    {{> footer}}
+        <div id="gantt" class="gantt-scroll" aria-label="Diagramme de Gantt des projets favoris"></div>
 
+        <ul class="legend" aria-label="Légende">
+          <li><span class="dot dot--active"></span>En cours</li>
+          <li><span class="dot dot--planned"></span>Planifié / à faire</li>
+          <li><span class="dot dot--done"></span>Terminé</li>
+          <li><span class="dot dot--late"></span>En retard</li>
+          <li><span class="dot dot--today"></span>Aujourd'hui</li>
+        </ul>
+
+        <p class="hint" id="gantt-today"></p>
+
+        <script id="gantt-data" type="application/json">{{{json projects}}}</script>
+        <script src="/js/gantt.js" defer></script>
+      {{else}}
+        <div class="empty">
+          <p>Aucun projet favori pour le moment.</p>
+          <a class="btn btn--salmon" href="/projets">Choisir mes favoris</a>
+        </div>
+      {{/if}}
+    </section>
+  </main>
+
+{{> footer}}
 </body>
 </html>
