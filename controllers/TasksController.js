@@ -2,6 +2,7 @@
 
 const express = require('express');
 const router = express.Router();
+const tasksModel = require("../models/TasksModel");
 
 // middleware that is specific to this router
 const timeLog = (req, res, next) => {
@@ -9,43 +10,103 @@ const timeLog = (req, res, next) => {
 };
 router.use(timeLog);
 
-// define the home page route : all tasks from all projects
-router.get('/', (req, res) => {
-  res.send('All tasks from all projects');
+// put in req.body the data encoded on url (such as post data)
+router.use(express.urlencoded());
+
+// define the home page route
+router.get('/', async (req, res) => {
+  const tasks = await tasksModel.getAllTasks();
+  res.render('tasksDebug', { tasks });
 });
 
-// define the page route of all tasks from 1 projects
-router.get('/:project', (req, res) => {
-  res.send('All tasks from project : ' + req.params.project);
+// define the "tasks from project" page route
+router.get('/project/:project', async (req, res) => {
+  const project = req.params.project;
+
+  if(Number.isInteger(parseInt(project)))
+  {
+    const tasks = await tasksModel.getAllTasks(project);
+    res.render('tasksDebug', { tasks });
+    console.log(tasks);
+  }
+  else
+  {
+    throw new Error("Project id is not valid");
+  }
 });
 
-// define the page route for the creation of a new task in 1 project
-router.post('/:project', (req, res) => {
-  res.send('Create new task in project : ' + req.params.project);
+// define the task creation route
+router.post('/', async (req, res) => {
+  const data = req.body;
+  await tasksModel.insertTask(data);
+  const tasks = await tasksModel.getAllTasks();
+  res.render('tasksDebug', {tasks});
 });
 
-// define the page route of 1 task from 1 project
-router.get('/:project/:id', (req, res) => {
-  res.send('Task : ' + req.params.id + ' from project : ' + req.params.project);
+// define a single task page route
+router.get('/:id', async (req, res) => {
+  // check if id is a valid integer
+  const id = req.params.id;
+  if(Number.isInteger(parseInt(id)))
+  {
+    const tasks = await tasksModel.getTask(id);
+    res.render('tasksDebug', { tasks });
+  }
+  else
+  {
+    throw new Error("Id is not valid");
+  }
 });
 
-// define the page route for the update of a task in 1 project
-router.post('/:project/:id', (req, res) => {
-  res.send('Update task : ' + req.params.id + ' from project : ' + req.params.project);
+// define an update task route
+// TODO TEST IT
+router.post('/:id', async (req, res) => {
+  // check if id is a valid integer
+  const id = req.params.id;
+  const data = req.body;
+
+  if(Number.isInteger(parseInt(id)))
+  {
+    await tasksModel.updateTask(id, data);
+
+    const tasks = await tasksModel.getAllTasks();
+
+    res.render('tasksDebug', { tasks });
+  }
+  else
+  {
+    throw new Error("Id is not valid");
+  }
 });
 
-// define the page route for the destruction of a task in 1 project
-router.post('/:project/:id/delete', (req, res) => {
-  res.send('Delete task : ' + req.params.id + ' from project : ' + req.params.project);
+// define a delete task route
+// TODO TEST IT
+router.post('/:id/delete', async (req, res) => {
+  // check if id is a valid integer
+  const id = req.params.id;
+  if(Number.isInteger(parseInt(id)))
+  {
+    await tasksModel.deleteTask(id);
+
+    const tasks = await tasksModel.getAllTasks();
+    
+    res.render('tasksDebug', { tasks });
+  }
+  else
+  {
+    throw new Error("Id is not valid");
+  }
 });
 
+// handle 404 not found
 router.all(`*splat`, (req,res) => {
     res.render("404");
 });
 
+// handle errors
 router.use((err, req, res, next) => {
     console.error(err.stack);
-    res.status(500).send("Quelque chose s'est mal passé ! mb thx to Macron");
+    res.status(err.status || 500).send("Quelque chose s'est mal passé ! mb thx to Macron");
 });
 
 module.exports = router;
