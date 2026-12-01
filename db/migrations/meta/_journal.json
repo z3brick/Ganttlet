@@ -8,6 +8,13 @@
       "when": 1796164528873,
       "tag": "0000_update_Tables",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795878824737,
+      "tag": "0009_update_tables",
+      "breakpoints": true
     }
   ]
 }
