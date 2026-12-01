@@ -64,13 +64,6 @@
       "when": 1795878049578,
       "tag": "0008_create_labelize_table",
       "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "6",
-      "when": 1795878824737,
-      "tag": "0009_update_tables",
-      "breakpoints": true
     }
   ]
 }
