@@ -1,58 +1,49 @@
 const { sql } = require("drizzle-orm");
-const { sqliteTable, integer, text } = require("drizzle-orm/sqlite-core");
+const { sqliteTable, integer, text, check } = require("drizzle-orm/sqlite-core");
 
-const task = sqliteTable("task", {
-    id: integer("id").primaryKey({ autoIncrement: true}),
+const taskTable = sqliteTable("taskTable", {
+    id: integer("id").primaryKey().autoIncrement(true),
     WBS: text("WBS").notNull(),
     name: text("name").notNull(),
     resume: text("resume"),
-    parent: integer("parent").references(() => task.id,  { onDelete: 'cascade' }),
-    label_id: integer("label_id").references(() => labelize.label_id)
+    parent: integer("parent").references(() => taskTable.id,  { onDelete: 'cascade' }),
+    label_id: integer("label_id").references(() => labelizeTable.label_id)
 });
 
-const taskPeriod = sqliteTable("task_period", {
+const periodTable = sqliteTable("periodTable", {
     id: integer("id").primaryKey({ autoIncrement: true}),
     start: integer("start", { mode: "timestamp" }).notNull(),
     end: integer("end", { mode: "timestamp" }).notNull(),
-    task_id: integer("task_id").references(() => task.id,  { onDelete: 'cascade' })
+    task_id: integer("task_id").references(() => taskTable.id,  { onDelete: 'cascade' }),
+    project_id: integer("project_id").references(() => projectTable.id,  { onDelete: 'cascade' })
 });
 
-const recurTaskPeriod = sqliteTable("recur_task_period", {
-    id: integer("id").primaryKey({ autoIncrement: true}),
-    start: integer("start", { mode: "timestamp" }).notNull(),
-    end: integer("end", { mode: "timestamp" }).notNull(),
-    delay: integer("delay").notNull(),
-    repetitions: integer("repetitions").notNull(),
-    task_id: integer("task_id").references(() => task.id,  { onDelete: 'cascade' })
-});
 
-const label = sqliteTable("label", {
+const labelTable = sqliteTable("labelTable", {
     id: integer("id").primaryKey({ autoIncrement: true}),
     name: text("name").notNull(),
     color: text("color").notNull().default("#898989"),
-    task_id: integer("task_id").references(() => labelize.task_id)
+    task_id: integer("task_id").references(() => labelizeTable.task_id)
 });
 
-const project = sqliteTable("project", {
+const projectTable = sqliteTable("projectTable", {
     id: integer("id").primaryKey({ autoIncrement: true}),
     name: text("name").notNull(),
     resume: text("resume"),
-    date_start: integer("date_start", { mode: "timestamp" }).notNull(),
-    date_end: integer("date_end", { mode: "timestamp" }).notNull(),
-    tasks: integer("tasks").references(() => task.id,  { onDelete: 'cascade' }),
+    tasks: integer("tasks").references(() => taskTable.id,  { onDelete: 'cascade' }),
     isFav: integer("isFav", { mode: "boolean" }).notNull().default(false),
 });
 
-const state = sqliteTable("state", {
+const stateTable = sqliteTable("stateTable", {
     id: integer("id").primaryKey({ autoIncrement: true}),
-    name: text("name").notNull(),
-    task_id: integer("task_id").references(() => task.id,  { onDelete: 'cascade' }),
-    project_id: integer("project_id").references(() => project.id,  { onDelete: 'cascade' })
+    name: text("name").notNull().check("state_check_name", sql`${stateTable.name} == "planned" or "active" or "done"`),
+    task_id: integer("task_id").references(() => taskTable.id,  { onDelete: 'cascade' }),
+    project_id: integer("project_id").references(() => projectTable.id,  { onDelete: 'cascade' })
 });
 
-const labelize = sqliteTable("labelize", {
-    task_id: integer("task_id").references(() => task.id,  { onDelete: 'cascade' }),
-    label_id: integer("label_id").references(() => label.id,  { onDelete: 'cascade' })
+const labelizeTable = sqliteTable("labelizeTable", {
+    task_id: integer("task_id").references(() => taskTable.id,  { onDelete: 'cascade' }),
+    label_id: integer("label_id").references(() => labelTable.id,  { onDelete: 'cascade' })
 });
 
-module.exports = { task, taskPeriod, recurTaskPeriod, label, project, state, labelize };
+module.exports = { taskTable, periodTable, labelTable, projectTable, stateTable, labelizeTable };
