@@ -1,58 +1,52 @@
 const { sql } = require("drizzle-orm");
-const { sqliteTable, integer, text } = require("drizzle-orm/sqlite-core");
+const { sqliteTable, integer, text, check } = require("drizzle-orm/sqlite-core");
 
-const task = sqliteTable("task", {
-    id: integer("id").primaryKey({ autoIncrement: true}),
+const taskTable = sqliteTable("TaskTable", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
     WBS: text("WBS").notNull(),
     name: text("name").notNull(),
     resume: text("resume"),
-    parent: integer("parent").references(() => task.id),
-    label_id: integer("label_id").references(() => labelize.label_id)
+    parent: integer("parent").references(() => taskTable.id,  { onDelete: 'cascade' }),
+    state_id: integer("state_id").references(() => stateTable.id, { onDelete: 'cascade' }),
+    period_id: integer("period_id").references(() => periodTable.id, { onDelete: 'cascade' })
 });
 
-const taskPeriod = sqliteTable("task_period", {
+const periodTable = sqliteTable("PeriodTable", {
     id: integer("id").primaryKey({ autoIncrement: true}),
     start: integer("start", { mode: "timestamp" }).notNull(),
-    end: integer("end", { mode: "timestamp" }).notNull(),
-    task_id: integer("task_id").references(() => task.id)
-});
+},
+(periodTable) => [
+    check("date_start_check", sql`${periodTable.start} < ${periodTable.end}`),
+]);
 
-const recurTaskPeriod = sqliteTable("recur_task_period", {
-    id: integer("id").primaryKey({ autoIncrement: true}),
-    start: integer("start", { mode: "timestamp" }).notNull(),
-    end: integer("end", { mode: "timestamp" }).notNull(),
-    delay: integer("delay").notNull(),
-    repetitions: integer("repetitions").notNull(),
-    task_id: integer("task_id").references(() => task.id)
-});
 
-const label = sqliteTable("label", {
+const labelTable = sqliteTable("LabelTable", {
     id: integer("id").primaryKey({ autoIncrement: true}),
     name: text("name").notNull(),
     color: text("color").notNull().default("#898989"),
-    task_id: integer("task_id").references(() => labelize.task_id)
 });
 
-const project = sqliteTable("project", {
+const projectTable = sqliteTable("ProjectTable", {
     id: integer("id").primaryKey({ autoIncrement: true}),
     name: text("name").notNull(),
     resume: text("resume"),
-    date_start: integer("date_start", { mode: "timestamp" }).notNull(),
-    date_end: integer("date_end", { mode: "timestamp" }).notNull(),
-    tasks: integer("tasks").references(() => task.id),
-    isFav: integer("isFav", { mode: "boolean" }).notNull().default(false),
+    tasks: integer("tasks").references(() => taskTable.id,  { onDelete: 'cascade' }),
+    state_id: integer("state_id").references(() => stateTable.id, { onDelete: 'cascade' }),
+    isFav: integer("isFav", { mode: "boolean" }).notNull().default(false, { onDelete: 'cascade' }),
+    period_id: integer("period_id").references(() => periodTable.id, { onDelete: 'cascade' })
 });
 
-const state = sqliteTable("state", {
+const stateTable = sqliteTable("StateTable", {
     id: integer("id").primaryKey({ autoIncrement: true}),
     name: text("name").notNull(),
-    task_id: integer("task_id").references(() => task.id),
-    project_id: integer("project_id").references(() => project.id)
+},
+(periodTable) => [
+    check("state_check_name", sql`${stateTable.name} == "planned" or "active" or "done"`),
+]);
+
+const labelizeTable = sqliteTable("LabelizeTable", {
+    task_id: integer("task_id").references(() => taskTable.id,  { onDelete: 'cascade' }),
+    label_id: integer("label_id").references(() => labelTable.id,  { onDelete: 'cascade' })
 });
 
-const labelize = sqliteTable("labelize", {
-    task_id: integer("task_id").references(() => task.id),
-    label_id: integer("label_id").references(() => label.id)
-});
-
-module.exports = { task, taskPeriod, recurTaskPeriod, label, project, state, labelize };
+module.exports = { taskTable, periodTable, labelTable, projectTable, stateTable, labelizeTable };

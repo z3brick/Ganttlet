@@ -5,64 +5,8 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1795444798540,
-      "tag": "0000_create_tasks_table",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1795877071228,
-      "tag": "0001_create_task_table",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1795877137333,
-      "tag": "0002_create_task_period_table",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1795877190472,
-      "tag": "0003_create_recur_task_period_table",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "6",
-      "when": 1795877233083,
-      "tag": "0004_create_label_table",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "6",
-      "when": 1795877275906,
-      "tag": "0005_create_project_table",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "6",
-      "when": 1795877309123,
-      "tag": "0006_create_state_table",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "6",
-      "when": 1795877969952,
-      "tag": "0007_update_tables",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "6",
-      "when": 1795878049578,
-      "tag": "0008_create_labelize_table",
+      "when": 1796164528873,
+      "tag": "0000_update_Tables",
       "breakpoints": true
     }
   ]
