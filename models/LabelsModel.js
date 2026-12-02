@@ -39,39 +39,16 @@ async function getLabel(req) {
 // Update --------------------------------------------------------
 // TODO TEST IT
 async function updateLabel(req, newLabel) {
-
-    // update by id
-    if (Number.isInteger(req)) {
-        await db.update(labelTable)
-            .set({ name: newLabel.name, color: newLabel.color })
-            .where( eq(labelTable.id, req) )
-            .returning();
-    }
-    // update by name
-    else {
-        await db.update(labelTable)
-            .set({ name: newLabel.name, color: newLabel.color })
-            .where( eq(labelTable.name, req) )
-            .returning();
-    }
+    await db.update(labelTable)
+        .set({ name: newLabel.name, color: newLabel.color })
+        .where( eq(labelTable.id, req) )
 }
 
 // Delete --------------------------------------------------------
 // TODO TEST IT
 async function deleteLabel(req) {
-
-    // delete by id
-    if (Number.isInteger(req)) {
-        await db.delete(labelTable)
-            .where( eq(labelTable.id, req) )
-            .returning();
-    }
-    // delete by name
-    else {
-        await db.delete(labelTable)
-            .where( eq(labelTable.name, req) )
-            .returning();
-    }
+    await db.delete(labelTable)
+        .where( eq(labelTable.id, req) )
 }
 
 module.exports = {  insertLabel, 
