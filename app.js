@@ -69,7 +69,6 @@ const projects = [
   },
 ];
 
-// --- Accueil : projets favoris (le Gantt attend start / end) ---
 app.get('/', (req, res) => {
   const favorites = projects
     .filter((p) => p.isFav)

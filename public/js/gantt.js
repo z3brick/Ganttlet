@@ -114,9 +114,9 @@ function getGeometry() {
 // Titre au-dessus du diagramme
 function renderTitle({ months, start, lastDay }) {
   if (!titleEl) return;
-  titleEl.textContent = months === 1
+  titleEl.textContent = (months === 1
     ? fmtMonth.format(start)
-    : fmtMonthOnly.format(start) + ' ' + start.getFullYear() + ' – ' + fmtMonth.format(lastDay);
+    : fmtMonthOnly.format(start) + ' ' + start.getFullYear() + ' - ' + fmtMonth.format(lastDay));
 }
 
 // Ligne des mois (largeur = nombre de jours du mois × largeur d'un jour)
