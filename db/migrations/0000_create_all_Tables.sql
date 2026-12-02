@@ -14,7 +14,8 @@ CREATE TABLE `TaskTable` (
 CREATE TABLE `PeriodTable` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`start` integer NOT NULL,
-	CONSTRAINT "date_start_check" CHECK("PeriodTable"."start" < )
+	`end` integer NOT NULL,
+	CONSTRAINT "date_start_check" CHECK("PeriodTable"."start" < "PeriodTable"."end")
 );
 --> statement-breakpoint
 CREATE TABLE `LabelTable` (
@@ -39,7 +40,7 @@ CREATE TABLE `ProjectTable` (
 CREATE TABLE `StateTable` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`name` text NOT NULL,
-	CONSTRAINT "state_check_name" CHECK("StateTable"."name" == "planned" or "active" or "done")
+	CONSTRAINT "state_check_name" CHECK("StateTable"."name" IN ('planned', 'active', 'done'))
 );
 --> statement-breakpoint
 CREATE TABLE `LabelizeTable` (

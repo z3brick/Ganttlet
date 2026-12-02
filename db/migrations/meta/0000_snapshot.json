@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "288f75bf-b323-4e55-b1aa-ec0100c8c633",
+  "id": "141a2ba3-d51a-4dbe-838f-9c4ae1320093",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "TaskTable": {
