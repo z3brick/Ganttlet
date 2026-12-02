@@ -48,7 +48,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // define an update project route
-// TODO TEST IT
+
 router.post('/:id', async (req, res) => {
   // check if id is a valid integer
   const id = req.params.id;
@@ -69,7 +69,7 @@ router.post('/:id', async (req, res) => {
 });
 
 // define a delete project route
-// TODO TEST IT
+
 router.post('/:id/delete', async (req, res) => {
   // check if id is a valid integer
   const id = req.params.id;
