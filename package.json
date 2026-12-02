@@ -19,7 +19,8 @@
   },
   "scripts": {
     "test": "test",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "seed": "node db/insertSeed.js"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
@@ -31,5 +32,8 @@
   "devDependencies": {
     "drizzle-kit": "^0.31.11",
     "nodemon": "^3.1.14"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
   }
 }
