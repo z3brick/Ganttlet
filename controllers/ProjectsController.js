@@ -19,10 +19,15 @@ router.get('/', async (req, res) => {
   res.render('projectsDebug', { projects });
 });
 
+router.get('/fav', async (req, res) => {
+  const projects = await projectsModel.getFavProjects();
+  res.render('projectsDebug', { projects });
+});
+
 // define the project creation route
 router.post('/', async (req, res) => {
   const data = req.body;
-  await projectsModel.insertLabel(data);
+  await projectsModel.insertProject(data);
   const projects = await projectsModel.getAllProjects();
   res.render('projectsDebug', {projects});
 });
@@ -33,7 +38,7 @@ router.get('/:id', async (req, res) => {
   const id = req.params.id;
   if(Number.isInteger(parseInt(id)))
   {
-    const projects = await projectsModel.getLabel(id);
+    const projects = await projectsModel.getProject(id);
     res.render('projectsDebug', { projects });
   }
   else
@@ -51,7 +56,7 @@ router.post('/:id', async (req, res) => {
   
   if(Number.isInteger(parseInt(id)))
   {
-    await projectsModel.updateLabel(id, data);
+    await projectsModel.updateProject(id, data);
 
     const projects = await projectsModel.getAllProjects();
 
