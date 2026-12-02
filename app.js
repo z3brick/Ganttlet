@@ -12,6 +12,11 @@ hbs.registerPartials(path.join(__dirname, "views", "partials")); // On définit 
 // Configuration of static files
 app.use(express.static("public"));
 
+// Helpers Handlebars
+hbs.registerHelper('eq', (a, b) => a === b);
+// Sérialise en JSON pour la page (échappe "<" pour éviter de casser la balise <script>)
+hbs.registerHelper('json', (v) => JSON.stringify(v).replace(/</g, '\\u003c'));
+
 // Routing
 const labels = require('./controllers/LabelsController');
 const projects = require('./controllers/ProjectsController');

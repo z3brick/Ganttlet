@@ -7,7 +7,7 @@
   <title>Gantt</title>
   <link rel="stylesheet" href="styles/style.css">
   <link rel="stylesheet" href="styles/labels.css">
-  <link rel="stylesheet" href="styles/projets.css">
+  <link rel="stylesheet" href="styles/projects.css">
 </head>
 <body>
     {{> header}}
@@ -19,7 +19,7 @@
 
   <section class="card">
     <h2 class="card__title">Ajouter un projet</h2>
-    <form class="project-form" method="post" action="/projets">
+    <form class="project-form" method="post" action="/projects">
       <label class="project-form__field project-form__field--wide">
         <span>Nom</span>
         <input class="field" type="text" name="name" placeholder="Nom du projet" required>
@@ -63,7 +63,7 @@
             <div class="project-item__head">
               <span class="badge" data-state="{{this.state}}"></span>
 
-              <form method="post" action="/projets/{{this.id}}/favori">
+              <form method="post" action="/projects/{{this.id}}/favori">
                 <button class="fav{{#if this.isFav}} is-fav{{/if}}" type="submit"
                         aria-label="{{#if this.isFav}}Retirer des favoris{{else}}Ajouter aux favoris{{/if}}"
                         aria-pressed="{{#if this.isFav}}true{{else}}false{{/if}}">
@@ -73,7 +73,7 @@
             </div>
 
             <h3 class="project-item__name">
-              <a href="/projets/{{this.id}}">{{this.name}}</a>
+              <a href="/projects/{{this.id}}">{{this.name}}</a>
             </h3>
 
             {{#if this.resume}}
@@ -81,11 +81,11 @@
             {{/if}}
 
             <dl class="project-item__meta">
-              <div><dt>Début</dt><dd>{{this.dateStart}}</dd></div>
-              <div><dt>Fin</dt><dd>{{this.dateEnd}}</dd></div>
+              <div><dt>Début</dt><dd>{{this.PeriodTable.start}}</dd></div>
+              <div><dt>Fin</dt><dd>{{this.PeriodTable.end}}</dd></div>
             </dl>
 
-            <a class="btn btn--ghost" href="/projets/{{this.id}}">Ouvrir</a>
+            <a class="btn btn--ghost" href="/projects/{{this.id}}">Ouvrir</a>
           </li>
         {{/each}}
       </ul>

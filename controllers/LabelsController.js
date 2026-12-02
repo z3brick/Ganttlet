@@ -16,7 +16,7 @@ router.use(express.urlencoded());
 // define the home page route
 router.get('/', async (req, res) => {
   const labels = await labelsModel.getAllLabels();
-  res.render('labelsDebug', { labels });
+  res.render('labels', { labels });
 });
 
 // define the label creation route
@@ -24,7 +24,7 @@ router.post('/', async (req, res) => {
   const data = req.body;
   await labelsModel.insertLabel(data);
   const labels = await labelsModel.getAllLabels();
-  res.render('labelsDebug', {labels});
+  res.render('labels', {labels});
 });
 
 // define a single label page route
@@ -34,7 +34,7 @@ router.get('/:id', async (req, res) => {
   if(Number.isInteger(parseInt(id)))
   {
     const labels = await labelsModel.getLabel(id);
-    res.render('labelsDebug', { labels });
+    res.render('labels', { labels });
   }
   else
   {
@@ -55,7 +55,7 @@ router.post('/:id', async (req, res) => {
 
     const labels = await labelsModel.getAllLabels();
 
-    res.render('labelsDebug', { labels });
+    res.render('labels', { labels });
   }
   else
   {
@@ -74,7 +74,7 @@ router.post('/:id/delete', async (req, res) => {
 
     const labels = await labelsModel.getAllLabels();
     
-    res.render('labelsDebug', { labels });
+    res.render('labels', { labels });
   }
   else
   {
