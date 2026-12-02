@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ganttlet - Tâches debug</title>
+    <style>
+        table { border-collapse: collapse; margin-bottom: 1.5rem; }
+        th, td { border: 1px solid #999; padding: 4px 8px; }
+        fieldset { margin-bottom: 1.5rem; }
+        label { display: block; margin: 4px 0; }
+    </style>
+</head>
+<body>
+
+    {{> header}}
+
+    <main>
+        <h1>Tâches - debug</h1>
+
+        <h2>Liste ({{#if tasks.length}}{{tasks.length}}{{else}}0{{/if}})</h2>
+        {{#if tasks.length}}
+        <table>
+            <thead>
+                <tr>
+                    {{#each tasks.[0]}}<th>{{@key}}</th>{{/each}}
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each tasks}}
+                <tr>
+                    {{#each this}}<td>{{this}}</td>{{/each}}
+                    <td>
+                        <a href="/tasks/{{id}}">Voir</a>
+                        <form method="post" action="/tasks/{{id}}/delete" style="display:inline">
+                            <button type="submit">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        {{else}}
+        <p>Aucune donnée à afficher.</p>
+        {{/if}}
+
+        <a href="/tasks">Tout afficher</a>
+
+        <fieldset>
+            <legend>Tâches d'un projet (GET /tasks/project/:project)</legend>
+            <form id="project-form">
+                <label>project_id <input type="number" name="project" required></label>
+                <button type="submit">Afficher</button>
+            </form>
+            <script>
+                document.getElementById("project-form").addEventListener("submit", (e) => {
+                    e.preventDefault();
+                    window.location.href = "/tasks/project/" + e.target.project.value;
+                });
+            </script>
+        </fieldset>
+
+        <fieldset>
+            <legend>Voir un élément (GET /tasks/:id)</legend>
+            <form id="get-form">
+                <label>id <input type="number" name="id" required></label>
+                <button type="submit">Afficher</button>
+            </form>
+        </fieldset>
+
+        <fieldset>
+            <legend>Créer (POST /tasks)</legend>
+            <form method="post" action="/tasks">
+                <label>WBS <input type="text" name="WBS" required></label>
+                <label>name <input type="text" name="name" required></label>
+                <label>resume <input type="text" name="resume"></label>
+                <label>project_id <input type="number" name="project_id"></label>
+                <label>parent <input type="number" name="parent"></label>
+                <label>state_id <input type="number" name="state_id"></label>
+                <label>period_id <input type="number" name="period_id"></label>
+                <button type="submit">Créer</button>
+            </form>
+        </fieldset>
+
+        <fieldset>
+            <legend>Modifier (POST /tasks/:id)</legend>
+            <form id="update-form" method="post">
+                <label>id <input type="number" name="id" required></label>
+                <label>WBS <input type="text" name="WBS" required></label>
+                <label>name <input type="text" name="name" required></label>
+                <label>resume <input type="text" name="resume"></label>
+                <label>project_id <input type="number" name="project_id"></label>
+                <label>parent <input type="number" name="parent"></label>
+                <label>state_id <input type="number" name="state_id"></label>
+                <label>period_id <input type="number" name="period_id"></label>
+                <button type="submit">Modifier</button>
+            </form>
+        </fieldset>
+
+        <fieldset>
+            <legend>Supprimer (POST /tasks/:id/delete)</legend>
+            <form id="delete-form" method="post">
+                <label>id <input type="number" name="id" required></label>
+                <button type="submit">Supprimer</button>
+            </form>
+        </fieldset>
+    </main>
+
+    {{> footer}}
+
+    <script>
+        // Compose l'URL avec l'id saisi, car les routes attendent l'id dans le chemin
+        document.getElementById("get-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            window.location.href = "/tasks/" + e.target.id.value;
+        });
+        document.getElementById("update-form").addEventListener("submit", (e) => {
+            e.target.action = "/tasks/" + e.target.id.value;
+        });
+        document.getElementById("delete-form").addEventListener("submit", (e) => {
+            e.target.action = "/tasks/" + e.target.id.value + "/delete";
+        });
+    </script>
+
+</body>
+</html>

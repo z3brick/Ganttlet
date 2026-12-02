@@ -19,7 +19,8 @@
   },
   "scripts": {
     "test": "test",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "seed": "node db/insertSeed.js"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
