@@ -37,7 +37,7 @@ async function getLabel(req) {
 }
 
 // Update --------------------------------------------------------
-// TODO TEST IT
+
 async function updateLabel(req, newLabel) {
     await db.update(labelTable)
         .set({ name: newLabel.name, color: newLabel.color })
@@ -45,7 +45,7 @@ async function updateLabel(req, newLabel) {
 }
 
 // Delete --------------------------------------------------------
-// TODO TEST IT
+
 async function deleteLabel(req) {
     await db.delete(labelTable)
         .where( eq(labelTable.id, req) )

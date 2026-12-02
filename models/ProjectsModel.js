@@ -1,10 +1,26 @@
-// TODO ADD DATES
 const db = require("../db");
 const {
   projectTable,
+  periodTable,
+  stateTable,
+  taskTable,
 } = require("../db/schema");
 const { eq } = require("drizzle-orm");
 const { getState } = require("./StatesModel");
+
+/**
+ * Selected columns
+ */
+const projectFields = {
+  id: projectTable.id,
+  name: projectTable.name,
+  resume: projectTable.resume,
+  period_id: projectTable.period_id,
+  periodStart: periodTable.start,
+  periodEnd: periodTable.end,
+  state_id: stateTable.id,
+  stateName: stateTable.name
+};
 
 // Create --------------------------------------------------------
 async function insertProject(newProject) {
@@ -30,13 +46,24 @@ async function insertProject(newProject) {
 
 // Read --------------------------------------------------------
 async function getAllProjects() {
-    const projects = await db.select().from(projectTable);
+    const projects = await 
+      db.select(projectFields)
+      .from(projectTable)
+      .innerJoin(stateTable, eq(stateTable.id, projectTable.state_id))
+      .innerJoin(periodTable, eq(periodTable.id, projectTable.period_id))
+      .groupBy(projectTable.id);
     return projects;
 }
 
 async function getProject(req) {
     if (Number.isInteger(parseInt(req))) {
-        const project = await db.select().from(projectTable).where(eq(projectTable.id, req));
+        const project = await 
+          db.select(projectFields)
+          .from(projectTable)
+          .innerJoin(stateTable, eq(stateTable.id, projectTable.state_id))
+          .innerJoin(periodTable, eq(periodTable.id, projectTable.period_id))
+          .where(eq(projectTable.id, req))
+          .groupBy(projectTable.id);
         return project;
     }
     else {
@@ -50,7 +77,7 @@ async function getFavProjects() {
 }
 
 // Update --------------------------------------------------------
-// TODO TEST IT
+
 async function updateProject(req, newProject) {
   // check if name is not null
   if (!newProject.name.trim().length){
@@ -75,7 +102,7 @@ async function updateProject(req, newProject) {
 }
 
 // Delete --------------------------------------------------------
-// TODO TEST IT
+
 async function deleteProject(req) {
 
     await db.delete(projectTable)
