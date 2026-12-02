@@ -29,7 +29,7 @@ async function getPeriod(req) {
 }
 
 // Update --------------------------------------------------------
-// TODO TEST IT
+
 async function updatePeriod(req, newPeriod) {
     // check if new dates are valid
     if (newPeriod.start >= newPeriod.end) {
@@ -46,7 +46,7 @@ async function updatePeriod(req, newPeriod) {
 }
 
 // Delete --------------------------------------------------------
-// TODO TEST IT
+
 async function deletePeriod(req) {
     // delete by id
     if (Number.isInteger(req)) {

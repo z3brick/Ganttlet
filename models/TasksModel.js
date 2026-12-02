@@ -220,7 +220,10 @@ async function getTask(req) {
   const tasks = await selectTasks()
     .where( eq(taskTable.id, req) )
     .groupBy(taskTable.id);
-  return arrangeTasks(tasks);
+
+  const childs = tasks.getAllSubtasks(req);
+  tasks[0].childs.push(childs);
+  return tasks;
 }
 
 /**
