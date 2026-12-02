@@ -1,11 +1,146 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "8d2fe501-7ca8-4c8f-b7c7-e93856d168a0",
-  "prevId": "ab9e1822-dc41-496b-a8ec-ba07bdb66ba9",
+  "id": "19467fa3-c095-4d38-9a14-7408a9493a22",
+  "prevId": "141a2ba3-d51a-4dbe-838f-9c4ae1320093",
   "tables": {
-    "label": {
-      "name": "label",
+    "TaskTable": {
+      "name": "TaskTable",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "WBS": {
+          "name": "WBS",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "resume": {
+          "name": "resume",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "parent": {
+          "name": "parent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "state_id": {
+          "name": "state_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "period_id": {
+          "name": "period_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "TaskTable_parent_TaskTable_id_fk": {
+          "name": "TaskTable_parent_TaskTable_id_fk",
+          "tableFrom": "TaskTable",
+          "tableTo": "TaskTable",
+          "columnsFrom": [
+            "parent"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "TaskTable_state_id_StateTable_id_fk": {
+          "name": "TaskTable_state_id_StateTable_id_fk",
+          "tableFrom": "TaskTable",
+          "tableTo": "StateTable",
+          "columnsFrom": [
+            "state_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "TaskTable_period_id_PeriodTable_id_fk": {
+          "name": "TaskTable_period_id_PeriodTable_id_fk",
+          "tableFrom": "TaskTable",
+          "tableTo": "PeriodTable",
+          "columnsFrom": [
+            "period_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "PeriodTable": {
+      "name": "PeriodTable",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "start": {
+          "name": "start",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "end": {
+          "name": "end",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "date_start_check": {
+          "name": "date_start_check",
+          "value": "\"PeriodTable\".\"start\" < \"PeriodTable\".\"end\""
+        }
+      }
+    },
+    "LabelTable": {
+      "name": "LabelTable",
       "columns": {
         "id": {
           "name": "id",
@@ -25,68 +160,9 @@
           "name": "color",
           "type": "text",
           "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "project": {
-      "name": "project",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "resume": {
-          "name": "resume",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "state": {
-          "name": "state",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "date_start": {
-          "name": "date_start",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "date_end": {
-          "name": "date_end",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "is_fav": {
-          "name": "is_fav",
-          "type": "integer",
-          "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": false
+          "default": "'#898989'"
         }
       },
       "indexes": {},
@@ -95,8 +171,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "recur_task_period": {
-      "name": "recur_task_period",
+    "ProjectTable": {
+      "name": "ProjectTable",
       "columns": {
         "id": {
           "name": "id",
@@ -104,111 +180,6 @@
           "primaryKey": true,
           "notNull": true,
           "autoincrement": true
-        },
-        "start": {
-          "name": "start",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "end": {
-          "name": "end",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "delay": {
-          "name": "delay",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "repetitions": {
-          "name": "repetitions",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "task_id": {
-          "name": "task_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "recur_task_period_task_id_unique": {
-          "name": "recur_task_period_task_id_unique",
-          "columns": [
-            "task_id"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "recur_task_period_task_id_task_id_fk": {
-          "name": "recur_task_period_task_id_task_id_fk",
-          "tableFrom": "recur_task_period",
-          "tableTo": "task",
-          "columnsFrom": [
-            "task_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "state": {
-      "name": "state",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "task": {
-      "name": "task",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "wbs": {
-          "name": "wbs",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         },
         "name": {
           "name": "name",
@@ -224,51 +195,44 @@
           "notNull": false,
           "autoincrement": false
         },
-        "project_id": {
-          "name": "project_id",
+        "tasks": {
+          "name": "tasks",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "state_id": {
           "name": "state_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
-        "parent_id": {
-          "name": "parent_id",
+        "isFav": {
+          "name": "isFav",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "period_id": {
+          "name": "period_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         }
       },
-      "indexes": {
-        "task_project_idx": {
-          "name": "task_project_idx",
-          "columns": [
-            "project_id"
-          ],
-          "isUnique": false
-        },
-        "task_parent_idx": {
-          "name": "task_parent_idx",
-          "columns": [
-            "parent_id"
-          ],
-          "isUnique": false
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
-        "task_project_id_project_id_fk": {
-          "name": "task_project_id_project_id_fk",
-          "tableFrom": "task",
-          "tableTo": "project",
+        "ProjectTable_tasks_TaskTable_id_fk": {
+          "name": "ProjectTable_tasks_TaskTable_id_fk",
+          "tableFrom": "ProjectTable",
+          "tableTo": "TaskTable",
           "columnsFrom": [
-            "project_id"
+            "tasks"
           ],
           "columnsTo": [
             "id"
@@ -276,25 +240,25 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "task_state_id_state_id_fk": {
-          "name": "task_state_id_state_id_fk",
-          "tableFrom": "task",
-          "tableTo": "state",
+        "ProjectTable_state_id_StateTable_id_fk": {
+          "name": "ProjectTable_state_id_StateTable_id_fk",
+          "tableFrom": "ProjectTable",
+          "tableTo": "StateTable",
           "columnsFrom": [
             "state_id"
           ],
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
+          "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "task_parent_id_task_id_fk": {
-          "name": "task_parent_id_task_id_fk",
-          "tableFrom": "task",
-          "tableTo": "task",
+        "ProjectTable_period_id_PeriodTable_id_fk": {
+          "name": "ProjectTable_period_id_PeriodTable_id_fk",
+          "tableFrom": "ProjectTable",
+          "tableTo": "PeriodTable",
           "columnsFrom": [
-            "parent_id"
+            "period_id"
           ],
           "columnsTo": [
             "id"
@@ -307,67 +271,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "task_label": {
-      "name": "task_label",
-      "columns": {
-        "task_id": {
-          "name": "task_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "label_id": {
-          "name": "label_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "task_label_task_id_task_id_fk": {
-          "name": "task_label_task_id_task_id_fk",
-          "tableFrom": "task_label",
-          "tableTo": "task",
-          "columnsFrom": [
-            "task_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "task_label_label_id_label_id_fk": {
-          "name": "task_label_label_id_label_id_fk",
-          "tableFrom": "task_label",
-          "tableTo": "label",
-          "columnsFrom": [
-            "label_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "task_label_task_id_label_id_pk": {
-          "columns": [
-            "task_id",
-            "label_id"
-          ],
-          "name": "task_label_task_id_label_id_pk"
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "task_period": {
-      "name": "task_period",
+    "StateTable": {
+      "name": "StateTable",
       "columns": {
         "id": {
           "name": "id",
@@ -376,36 +281,64 @@
           "notNull": true,
           "autoincrement": true
         },
-        "start": {
-          "name": "start",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "end": {
-          "name": "end",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "task_id": {
-          "name": "task_id",
-          "type": "integer",
+        "name": {
+          "name": "name",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         }
       },
       "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "state_check_name": {
+          "name": "state_check_name",
+          "value": "\"StateTable\".\"name\" IN ('planned', 'active', 'done')"
+        }
+      }
+    },
+    "LabelizeTable": {
+      "name": "LabelizeTable",
+      "columns": {
+        "task_id": {
+          "name": "task_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "label_id": {
+          "name": "label_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
       "foreignKeys": {
-        "task_period_task_id_task_id_fk": {
-          "name": "task_period_task_id_task_id_fk",
-          "tableFrom": "task_period",
-          "tableTo": "task",
+        "LabelizeTable_task_id_TaskTable_id_fk": {
+          "name": "LabelizeTable_task_id_TaskTable_id_fk",
+          "tableFrom": "LabelizeTable",
+          "tableTo": "TaskTable",
           "columnsFrom": [
             "task_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "LabelizeTable_label_id_LabelTable_id_fk": {
+          "name": "LabelizeTable_label_id_LabelTable_id_fk",
+          "tableFrom": "LabelizeTable",
+          "tableTo": "LabelTable",
+          "columnsFrom": [
+            "label_id"
           ],
           "columnsTo": [
             "id"
