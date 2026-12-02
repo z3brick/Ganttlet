@@ -19,7 +19,7 @@ router.get('/', async (req, res) => {
   res.render('projectsDebug', { projects });
 });
 
-// define the label creation route
+// define the project creation route
 router.post('/', async (req, res) => {
   const data = req.body;
   await projectsModel.insertLabel(data);
@@ -27,7 +27,7 @@ router.post('/', async (req, res) => {
   res.render('projectsDebug', {projects});
 });
 
-// define a single label page route
+// define a single project page route
 router.get('/:id', async (req, res) => {
   // check if id is a valid integer
   const id = req.params.id;
@@ -42,7 +42,7 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// define an update label route
+// define an update project route
 // TODO TEST IT
 router.post('/:id', async (req, res) => {
   // check if id is a valid integer
@@ -63,14 +63,14 @@ router.post('/:id', async (req, res) => {
   }
 });
 
-// define a delete label route
+// define a delete project route
 // TODO TEST IT
 router.post('/:id/delete', async (req, res) => {
   // check if id is a valid integer
   const id = req.params.id;
   if(Number.isInteger(parseInt(id)))
   {
-    await projectsModel.deleteLabel(id);
+    await projectsModel.deleteProject(id);
 
     const projects = await projectsModel.getAllProjects();
     

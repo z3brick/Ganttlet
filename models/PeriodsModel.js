@@ -1,6 +1,6 @@
 const db = require("../db");
 const {
-  period,
+  periodTable,
 } = require("../db/schema");
 const { eq } = require("drizzle-orm");
 
@@ -13,32 +13,19 @@ async function insertPeriod(newPeriod) {
         throw new Error("Period dates are not valid !");
     }
     
-    await db.insert(period).values({start: newPeriod.start, end: newPeriod.end});
+    await db.insert(periodTable).values({start: newPeriod.start, end: newPeriod.end});
 }
 
 // Read --------------------------------------------------------
 async function getPeriod(req) {
     let period;
     if (Number.isInteger(parseInt(req))) {
-        period = await db.select().from(period).where(eq(period.id, req));
+        period = await db.select().from(periodTable).where(eq(period.id, req));
+        return period;
     }
-    return period;
-}
-
-async function getPeriodOfProject(req) {
-    let period;
-    if (Number.isInteger(parseInt(req))) {
-        period = await db.select().from(period).where(eq(period.projectId, req));
+    else {
+        throw new Error("Period id is not valid");
     }
-    return period;
-}
-
-async function getPeriodOfTask(req) {
-    let period;
-    if (Number.isInteger(parseInt(req))) {
-        period = await db.select().from(period).where(eq(period.taskId, req));
-    }
-    return period;
 }
 
 // Update --------------------------------------------------------
@@ -51,7 +38,7 @@ async function updatePeriod(req, newPeriod) {
 
     // update by id
     if (Number.isInteger(req)) {
-        await db.update(period)
+        await db.update(periodTable)
             .set({ start: newPeriod.start, end: newPeriod.end })
             .where( eq(period.id, req) )
             .returning();
@@ -63,7 +50,7 @@ async function updatePeriod(req, newPeriod) {
 async function deletePeriod(req) {
     // delete by id
     if (Number.isInteger(req)) {
-        await db.delete(period)
+        await db.delete(periodTable)
             .where( eq(period.id, req) )
             .returning();
     }

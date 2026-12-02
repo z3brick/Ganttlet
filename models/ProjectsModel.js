@@ -1,7 +1,7 @@
 // TODO ADD DATES
 const db = require("../db");
 const {
-  project,
+  projectTable,
 } = require("../db/schema");
 const { eq } = require("drizzle-orm");
 
@@ -14,31 +14,30 @@ async function insertProject(newProject) {
 
     // TODO check if period is valid
 
-    await db.insert(project).values({
+    await db.insert(projectTable).values({
       name: newProject.name, 
       resume: newProject.resume,
-      stateId: newProject.state,
-      dateStart: newProject.dateStart,
-      dateEnd: newProject.dateEnd,
+      state_id: newProject.state_id,
+      period_id: newProject.period_id,
       isFav: newProject.isFav
     });
 }
 
 // Read --------------------------------------------------------
 async function getAllProjects() {
-    const projects = await db.select().from(project);
+    const projects = await db.select().from(projectTable);
     return projects;
 }
 
 async function getProject(req) {
-    let projects;
     if (Number.isInteger(parseInt(req))) {
-        projects = await db.select().from(project).where(eq(project.id, req));
+        const project = await db.select().from(projectTable).where(eq(projectTable.id, req));
+        return project;
     }
     else {
-        projects = await db.select().from(project).where(eq(project.name, req));
+        throw new Error("Project id is not valid");
     }
-    return projects;
+    
 }
 
 // Update --------------------------------------------------------
@@ -47,14 +46,14 @@ async function updateProject(req, newProject) {
 
     // update by id
     if (Number.isInteger(req)) {
-        await db.update(project)
+        await db.update(projectTable)
             .set({ name: newProject.name, color: newProject.color })
             .where( eq(project.id, req) )
             .returning();
     }
     // update by name
     else {
-        await db.update(project)
+        await db.update(projectTable)
             .set({ name: newProject.name, color: newProject.color })
             .where( eq(project.name, req) )
             .returning();
@@ -67,13 +66,13 @@ async function deleteProject(req) {
 
     // delete by id
     if (Number.isInteger(req)) {
-        await db.delete(project)
+        await db.delete(projectTable)
             .where( eq(project.id, req) )
             .returning();
     }
     // delete by name
     else {
-        await db.delete(project)
+        await db.delete(projectTable)
             .where( eq(project.name, req) )
             .returning();
     }

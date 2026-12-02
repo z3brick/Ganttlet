@@ -1,34 +1,28 @@
 const db = require("./");
 
 const {
-  state,
-  label,
-  project,
-  task,
-  taskPeriod,
-  recurTaskPeriod,
-  taskLabel,
+  stateTable,
+  labelTable,
+  periodTable,
+  projectTable,
+  taskTable,
+  labelizeTable,
 } = require("./schema");
 
 // Date relative à aujourd'hui (en jours)
 const day = (offset) => new Date(Date.now() + offset * 24 * 60 * 60 * 1000);
 
 async function main() {
-  // 1. State
+  // 1. États (la contrainte CHECK n'autorise que ces 3 valeurs)
   const states = await db
-    .insert(state)
-    .values([
-      { name: "À faire" },
-      { name: "En cours" },
-      { name: "En attente" },
-      { name: "Terminée" },
-      { name: "Annulée" },
-    ])
+    .insert(stateTable)
+    .values([{ name: "planned" }, { name: "active" }, { name: "done" }])
     .returning();
+  const [planned, active, done] = states;
 
-  // 2. Label
+  // 2. Labels
   const labels = await db
-    .insert(label)
+    .insert(labelTable)
     .values([
       { name: "Urgent", color: "#e53935" },
       { name: "Backend", color: "#1e88e5" },
@@ -38,77 +32,83 @@ async function main() {
     ])
     .returning();
 
-  // 3. Project
+  // 3. Périodes : 5 pour les projets + 10 pour les tâches (start < end)
+  const periods = await db
+    .insert(periodTable)
+    .values([
+      // Projets (indices 0 à 4)
+      { start: day(-30), end: day(60) },
+      { start: day(-15), end: day(120) },
+      { start: day(10), end: day(90) },
+      { start: day(-5), end: day(30) },
+      { start: day(-90), end: day(-10) },
+      // Tâches racines (indices 5 à 9)
+      { start: day(-30), end: day(-20) },
+      { start: day(-15), end: day(10) },
+      { start: day(10), end: day(25) },
+      { start: day(-5), end: day(15) },
+      { start: day(-90), end: day(-60) },
+      // Sous-tâches (indices 10 à 14)
+      { start: day(-30), end: day(-25) },
+      { start: day(-15), end: day(-5) },
+      { start: day(10), end: day(15) },
+      { start: day(-5), end: day(5) },
+      { start: day(-80), end: day(-70) },
+    ])
+    .returning();
+
+  // 4. Projets
   const projects = await db
-    .insert(project)
+    .insert(projectTable)
     .values([
-      { name: "Site vitrine", resume: "Refonte du site", state: "En cours", dateStart: day(-30), dateEnd: day(60), isFav: true },
-      { name: "Application mobile", resume: "MVP iOS/Android", state: "En cours", dateStart: day(-15), dateEnd: day(120), isFav: false },
-      { name: "API interne", resume: "Migration de l'API", state: "Planifié", dateStart: day(10), dateEnd: day(90), isFav: false },
-      { name: "Documentation", resume: "Mise à jour des guides", state: "En cours", dateStart: day(-5), dateEnd: day(30), isFav: true },
-      { name: "Audit sécurité", resume: "Audit annuel", state: "Terminé", dateStart: day(-90), dateEnd: day(-10), isFav: false },
+      { name: "Site vitrine", resume: "Refonte du site", state_id: active.id, isFav: true, period_id: periods[0].id },
+      { name: "Application mobile", resume: "MVP iOS/Android", state_id: active.id, isFav: false, period_id: periods[1].id },
+      { name: "API interne", resume: "Migration de l'API", state_id: planned.id, isFav: false, period_id: periods[2].id },
+      { name: "Documentation", resume: "Mise à jour des guides", state_id: active.id, isFav: true, period_id: periods[3].id },
+      { name: "Audit sécurité", resume: "Audit annuel", state_id: done.id, isFav: false, period_id: periods[4].id },
     ])
     .returning();
 
-  // 4. Task : d'abord les tâches racines (parentId = null)
+  // 5. Tâches : d'abord les racines (parent = null)
   const rootTasks = await db
-    .insert(task)
+    .insert(taskTable)
     .values([
-      { wbs: "1", name: "Maquettes", resume: "Créer les maquettes", projectId: projects[0].id, stateId: states[3].id, parentId: null },
-      { wbs: "2", name: "Authentification", resume: "Système de connexion", projectId: projects[1].id, stateId: states[1].id, parentId: null },
-      { wbs: "3", name: "Endpoints REST", resume: "Définir les routes", projectId: projects[2].id, stateId: states[0].id, parentId: null },
-      { wbs: "4", name: "Guide utilisateur", resume: "Rédiger le guide", projectId: projects[3].id, stateId: states[1].id, parentId: null },
-      { wbs: "5", name: "Tests d'intrusion", resume: "Pentest complet", projectId: projects[4].id, stateId: states[3].id, parentId: null },
+      { WBS: "1", name: "Maquettes", resume: "Créer les maquettes", project_id: projects[0].id, state_id: done.id, period_id: periods[5].id, parent: null },
+      { WBS: "2", name: "Authentification", resume: "Système de connexion", project_id: projects[1].id, state_id: active.id, period_id: periods[6].id, parent: null },
+      { WBS: "3", name: "Endpoints REST", resume: "Définir les routes", project_id: projects[2].id, state_id: planned.id, period_id: periods[7].id, parent: null },
+      { WBS: "4", name: "Guide utilisateur", resume: "Rédiger le guide", project_id: projects[3].id, state_id: active.id, period_id: periods[8].id, parent: null },
+      { WBS: "5", name: "Tests d'intrusion", resume: "Pentest complet", project_id: projects[4].id, state_id: done.id, period_id: periods[9].id, parent: null },
     ])
     .returning();
 
-  // Puis les sous-tâches (parentId = id d'une tâche racine)
+  // Puis les sous-tâches (parent = id d'une tâche racine)
   const childTasks = await db
-    .insert(task)
+    .insert(taskTable)
     .values([
-      { wbs: "1.1", name: "Maquette accueil", resume: null, projectId: projects[0].id, stateId: states[3].id, parentId: rootTasks[0].id },
-      { wbs: "2.1", name: "Écran de login", resume: null, projectId: projects[1].id, stateId: states[1].id, parentId: rootTasks[1].id },
-      { wbs: "3.1", name: "Route /users", resume: null, projectId: projects[2].id, stateId: states[0].id, parentId: rootTasks[2].id },
-      { wbs: "4.1", name: "Chapitre installation", resume: null, projectId: projects[3].id, stateId: states[2].id, parentId: rootTasks[3].id },
-      { wbs: "5.1", name: "Scan des ports", resume: null, projectId: projects[4].id, stateId: states[3].id, parentId: rootTasks[4].id },
+      { WBS: "1.1", name: "Maquette accueil", resume: null, project_id: projects[0].id, state_id: done.id, period_id: periods[10].id, parent: rootTasks[0].id },
+      { WBS: "2.1", name: "Écran de login", resume: null, project_id: projects[1].id, state_id: active.id, period_id: periods[11].id, parent: rootTasks[1].id },
+      { WBS: "3.1", name: "Route /users", resume: null, project_id: projects[2].id, state_id: planned.id, period_id: periods[12].id, parent: rootTasks[2].id },
+      { WBS: "4.1", name: "Chapitre installation", resume: null, project_id: projects[3].id, state_id: active.id, period_id: periods[13].id, parent: rootTasks[3].id },
+      { WBS: "5.1", name: "Scan des ports", resume: null, project_id: projects[4].id, state_id: done.id, period_id: periods[14].id, parent: rootTasks[4].id },
     ])
     .returning();
 
   const tasks = [...rootTasks, ...childTasks];
 
-  // 5. TaskPeriod (plusieurs périodes par tâche possibles)
-  await db.insert(taskPeriod).values(
-    tasks.map((t, i) => ({
-      taskId: t.id,
-      start: day(i * 2),
-      end: day(i * 2 + 3),
-    }))
-  );
-
-  // 6. RecurTaskPeriod (au plus une par tâche : taskId unique)
-  await db.insert(recurTaskPeriod).values(
-    tasks.slice(0, 5).map((t, i) => ({
-      taskId: t.id,
-      start: day(i),
-      end: day(i + 60),
-      delay: 7 * (i + 1),
-      repetitions: 4 + i,
-    }))
-  );
-
-  // 7. TaskLabel (table de jointure Labelize)
-  await db.insert(taskLabel).values(
-    tasks.slice(0, 5).flatMap((t, i) => [
-      { taskId: t.id, labelId: labels[i].id },
-      { taskId: t.id, labelId: labels[(i + 1) % labels.length].id },
+  // 6. Labelize : 2 labels distincts par tâche (pas de doublons de couples)
+  await db.insert(labelizeTable).values(
+    tasks.flatMap((t, i) => [
+      { task_id: t.id, label_id: labels[i % labels.length].id },
+      { task_id: t.id, label_id: labels[(i + 1) % labels.length].id },
     ])
   );
 
-  console.log("Seed terminé : 5 states, 5 labels, 5 projets, 10 tâches, 10 périodes, 5 récurrences, 10 liaisons tâche-label.");
+  console.log(
+    "Seed terminé : 3 états, 5 labels, 15 périodes, 5 projets, 10 tâches, 20 liaisons tâche-label."
+  );
 }
 
-main()
-  .catch((err) => {
-    console.error("Erreur pendant le seed :", err);
-    process.exitCode = 1;
-  })
+main().catch((err) => {
+  console.error("Erreur pendant le seed :", err);
+  process.exitCode = 1;
+});

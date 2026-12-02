@@ -1,6 +1,6 @@
 const db = require("../db");
 const {
-  label,
+  labelTable,
 } = require("../db/schema");
 const { eq } = require("drizzle-orm");
 
@@ -16,24 +16,24 @@ async function insertLabel(newLabel) {
     if (!Reg_Exp.test(newLabel.color)) {
         throw new Error("Color not supported by CSS !");
     }
-    await db.insert(label).values({name: newLabel.name, color: newLabel.color});
+    await db.insert(labelTable).values({name: newLabel.name, color: newLabel.color});
 }
 
 // Read --------------------------------------------------------
 async function getAllLabels() {
-    const labels = await db.select().from(label);
+    const labels = await db.select().from(labelTable);
     return labels;
 }
 
 async function getLabel(req) {
-    let labels;
+    let label;
     if (Number.isInteger(parseInt(req))) {
-        labels = await db.select().from(label).where(eq(label.id, req));
+        label = await db.select().from(labelTable).where(eq(labelTable.id, req));
     }
     else {
-        labels = await db.select().from(label).where(eq(label.name, req));
+        label = await db.select().from(labelTable).where(eq(labelTable.name, req));
     }
-    return labels;
+    return label;
 }
 
 // Update --------------------------------------------------------
@@ -42,16 +42,16 @@ async function updateLabel(req, newLabel) {
 
     // update by id
     if (Number.isInteger(req)) {
-        await db.update(label)
+        await db.update(labelTable)
             .set({ name: newLabel.name, color: newLabel.color })
-            .where( eq(label.id, req) )
+            .where( eq(labelTable.id, req) )
             .returning();
     }
     // update by name
     else {
-        await db.update(label)
+        await db.update(labelTable)
             .set({ name: newLabel.name, color: newLabel.color })
-            .where( eq(label.name, req) )
+            .where( eq(labelTable.name, req) )
             .returning();
     }
 }
@@ -62,14 +62,14 @@ async function deleteLabel(req) {
 
     // delete by id
     if (Number.isInteger(req)) {
-        await db.delete(label)
-            .where( eq(label.id, req) )
+        await db.delete(labelTable)
+            .where( eq(labelTable.id, req) )
             .returning();
     }
     // delete by name
     else {
-        await db.delete(label)
-            .where( eq(label.name, req) )
+        await db.delete(labelTable)
+            .where( eq(labelTable.name, req) )
             .returning();
     }
 }
