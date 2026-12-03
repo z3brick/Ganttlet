@@ -68,6 +68,16 @@ router.post('/:id', async (req, res) => {
   }
 });
 
+router.post('/:id/fav', async (req, res) => {
+  const id = req.params.id;
+  if (Number.isInteger(parseInt(id))) {
+    await projectsModel.toggleFav(id);
+    res.redirect('/projects');
+  } else {
+    throw new Error("Id is not valid");
+  }
+});
+
 // define a delete project route
 
 router.post('/:id/delete', async (req, res) => {

@@ -28,9 +28,9 @@
       <label class="project-form__field">
         <span>État</span>
         <select class="field" name="state">
-          <option value="PLANNED">Planifié</option>
-          <option value="ACTIVE">En cours</option>
-          <option value="COMPLETED">Terminé</option>
+          <option value="1">Planifié</option>
+          <option value="2">En cours</option>
+          <option value="3">Terminé</option>
         </select>
       </label>
 
@@ -63,7 +63,7 @@
             <div class="project-item__head">
               <span class="badge" data-state="{{this.state}}"></span>
 
-              <form method="post" action="/projects/{{this.id}}/favori">
+              <form method="post" action="/projects/{{this.id}}/fav">
                 <button class="fav{{#if this.isFav}} is-fav{{/if}}" type="submit"
                         aria-label="{{#if this.isFav}}Retirer des favoris{{else}}Ajouter aux favoris{{/if}}"
                         aria-pressed="{{#if this.isFav}}true{{else}}false{{/if}}">
@@ -81,8 +81,8 @@
             {{/if}}
 
             <dl class="project-item__meta">
-              <div><dt>Début</dt><dd>{{this.PeriodTable.start}}</dd></div>
-              <div><dt>Fin</dt><dd>{{this.PeriodTable.end}}</dd></div>
+              <div><dt>Début</dt><dd>{{formatDate this.periodStart}}</dd></div>
+              <div><dt>Fin</dt><dd>{{formatDate this.periodEnd}}</dd></div>
             </dl>
 
             <a class="btn btn--ghost" href="/projects/{{this.id}}">Ouvrir</a>

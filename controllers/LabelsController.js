@@ -53,9 +53,7 @@ router.post('/:id', async (req, res) => {
   {
     await labelsModel.updateLabel(id, data);
 
-    const labels = await labelsModel.getAllLabels();
-
-    res.render('labels', { labels });
+    res.redirect('/labels');
   }
   else
   {
@@ -71,10 +69,8 @@ router.post('/:id/delete', async (req, res) => {
   if(Number.isInteger(parseInt(id)))
   {
     await labelsModel.deleteLabel(id);
-
-    const labels = await labelsModel.getAllLabels();
     
-    res.render('labels', { labels });
+    res.redirect('/labels');
   }
   else
   {

@@ -5,7 +5,7 @@ const {
   stateTable,
   taskTable,
 } = require("../db/schema");
-const { eq } = require("drizzle-orm");
+const { eq, not } = require("drizzle-orm");
 const { getState } = require("./StatesModel");
 
 /**
@@ -19,7 +19,8 @@ const projectFields = {
   periodStart: periodTable.start,
   periodEnd: periodTable.end,
   state_id: stateTable.id,
-  stateName: stateTable.name
+  stateName: stateTable.name,
+  isFav: projectTable.isFav
 };
 
 // Create --------------------------------------------------------
@@ -34,13 +35,20 @@ async function insertProject(newProject) {
   if (newProject.state_id && !( (await getState(newProject.state_id)).length) ) {
     throw new Error("Project state is not valid !");
   }
+  
+    const [period] = await db.insert(periodTable)
+    .values({
+      start: new Date(newProject.dateStart),
+      end: new Date(newProject.dateEnd)
+    })
+    .returning({ id: periodTable.id });
 
     await db.insert(projectTable).values({
       name: newProject.name, 
       resume: newProject.resume,
-      state_id: newProject.state_id,
-      period_id: newProject.period_id,
-      isFav: newProject.isFav
+      state_id: newProject.state,
+      period_id: period.id,
+      isFav: 0
     });
 }
 
@@ -101,6 +109,12 @@ async function updateProject(req, newProject) {
             .where(eq(projectTable.id, req));
 }
 
+async function toggleFav(id) {
+  await db.update(projectTable)
+    .set({ isFav: not(projectTable.isFav) })
+    .where(eq(projectTable.id, id));
+}
+
 // Delete --------------------------------------------------------
 
 async function deleteProject(req) {
@@ -114,4 +128,5 @@ module.exports = {  insertProject,
                     getProject, 
                     getFavProjects,
                     updateProject, 
+                    toggleFav,
                     deleteProject };
