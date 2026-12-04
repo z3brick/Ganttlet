@@ -9,11 +9,20 @@ const {
   labelizeTable,
 } = require("./schema");
 
-// Date relative à aujourd'hui (en jours)
+// Date relative to init date
 const day = (offset) => new Date(Date.now() + offset * 24 * 60 * 60 * 1000);
 
 async function main() {
-  // 1. États (la contrainte CHECK n'autorise que ces 3 valeurs)
+  // vider la db
+  await db.delete(labelizeTable);
+  await db.delete(taskTable).where(`${taskTable.parent} is not null`);
+  await db.delete(taskTable);                               
+  await db.delete(projectTable);
+  await db.delete(periodTable);
+  await db.delete(labelTable);
+  await db.delete(stateTable);
+
+  // 1. States
   const states = await db
     .insert(stateTable)
     .values([{ name: "planned" }, { name: "active" }, { name: "done" }])
@@ -32,7 +41,7 @@ async function main() {
     ])
     .returning();
 
-  // 3. Périodes : 5 pour les projets + 10 pour les tâches (start < end)
+  // 3. Periods
   const periods = await db
     .insert(periodTable)
     .values([
@@ -57,7 +66,7 @@ async function main() {
     ])
     .returning();
 
-  // 4. Projets
+  // 4. Projects
   const projects = await db
     .insert(projectTable)
     .values([
@@ -69,7 +78,7 @@ async function main() {
     ])
     .returning();
 
-  // 5. Tâches : d'abord les racines (parent = null)
+  // 5. Tasks : firstly : roots
   const rootTasks = await db
     .insert(taskTable)
     .values([
