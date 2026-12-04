@@ -1,6 +1,6 @@
 ## Presentation
 
-Cette application vous permet d'organiser plusieurs projets. Elle intègre un diagramme de Gantt pour chaque projet.
+Cette application vous permet d'organiser plusieurs projets. Elle intègre un diagramme de Gantt pour les projets favoris.
 
 Pour chaque projet, vous pouvez créer une hiérarchie de tâches et définir une durée pour les projets et les tâches.
 
