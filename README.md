@@ -8,14 +8,12 @@ Bien sûr, vous pouvez également ajouter des étiquettes à vos tâches afin d'
 
 Attribuez un statut à votre projet ou à votre tâche. Cela vous permet de suivre l'avancement de la tâche ou du projet.
 
-Traduit avec DeepL.com (version gratuite)
-
 ## Stack
-Langages : JavaScript, Handlebars
-
-Frameworks : Express
-
-ORM : Drizzle
+- JavaScript
+- Handlebars
+- Express
+- Drizzle ORM
+- SQLite
 
 ## Prerequisites
 
@@ -57,10 +55,10 @@ Pour chaque exigence (D1 à D4, F1 à F14, N1 à N4), la page, l'URL ou le fichi
 
 TODO D1-D4
 
-- D1 : Au moins 3 entités métier.
-- D2 : Au moins 2 relations un-à-plusieurs (1-N). Exemple : un livre a un auteur, un auteur a plusieurs livres.
-- D3 : Au moins 1 relation plusieurs-à-plusieurs (N-N). Exemple : un livre a plusieurs tags, un tag concerne plusieurs livres.
-- D4 : Un seed de la base de données, exécuté avant que l'application soit accessible : dès la première page affichée, l'application contient des données et est utilisable immédiatement. Le seed peut tourner au démarrage, avant que le serveur accepte la première requête, ou être une commande de la section Lancement exécutée avant le démarrage. Au moins 5 éléments par entité, toutes les relations (1-N et N-N) utilisées, et des éléments mis en avant. Relancer l'application ne crée pas de doublons.
+- D1 : /db/schema.js OU /docs/MCD.png
+- D2 : /db/schema.js OU /docs/MCD.png : TaskHasState
+- D3 : /db/schema.js OU /docs/MCD.png : relation Labelize
+- D4 : /db/insertSeed.js
 
 1. Entite A : _Project_
 2. Entite B : _Task_
