@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ganttlet</title>
-  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="/styles/style.css">
 </head>
 <body>
   {{> header}}
@@ -15,9 +14,13 @@
       <h1>Vos projets favoris</h1>
     </section>
 
-    {{> gantt projects=projects}}
+    {{#if projects.length}}
+      {{> gantt}}
+    {{else}}
+      <p class="empty">Aucun projet favori pour le moment.</p>
+    {{/if}}
   </main>
 
-{{> footer}}
+  {{> footer}}
 </body>
 </html>

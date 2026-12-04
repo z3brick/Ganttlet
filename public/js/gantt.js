@@ -1,349 +1,435 @@
 /* ==========================================================
-   1. PAGE ET DONNÉES
-   Récupère les éléments HTML et les projets (JSON dans la page).
-   Format : [{ id, name, state, start:'YYYY-MM-DD', end:'YYYY-MM-DD',
-               tasks:[{ id, name, state, start, end }] }]
+   1. ÉLÉMENTS DE LA PAGE ET DONNÉES
+   Format d'un projet :
+   { id, name, state: 'planned' | 'active' | 'done',
+     start: 'AAAA-MM-JJ', end: 'AAAA-MM-JJ' }
    ========================================================== */
-const root    = document.getElementById('gantt');        // conteneur du diagramme
-const dataEl  = document.getElementById('gantt-data');   // balise contenant le JSON
-const titleEl = document.getElementById('gantt-title');  // titre de la période
-const todayEl = document.getElementById('gantt-today');  // "Aujourd'hui : ..."
+const root = document.getElementById('gantt');            // conteneur du diagramme
+const dataElement = document.getElementById('gantt-data'); // balise qui contient le JSON
+const titleElement = document.getElementById('gantt-title');
+const todayElement = document.getElementById('gantt-today');
 
-const projects = JSON.parse(dataEl.textContent);
+const projects = JSON.parse(dataElement.textContent);
+
+// accepte les noms start / end / state ou ceux de la base de données
+for (const project of projects) {
+  project.start = project.start || project.periodStart;
+  project.end = project.end || project.periodEnd;
+  project.state = project.state || project.stateName;
+}
 
 
 /* ==========================================================
    2. CONSTANTES
-   Échelles de temps, états, formats de dates.
    ========================================================== */
-const DAY = 864e5; // un jour en millisecondes
+const ONE_DAY = 24 * 60 * 60 * 1000; // un jour en millisecondes
 
-// months = mois affichés ; minDay = largeur minimale d'un jour (px)
+// months : nombre de mois affichés ; minDayWidth : largeur minimale d'un jour
 const VIEWS = {
-  month:    { months: 1, minDay: 36 },
-  quarter:  { months: 3, minDay: 14 },
-  semester: { months: 6, minDay: 7 },
-  year:     { months: 12, minDay: 3 },
+  month:    { months: 1,  minDayWidth: 36 },
+  quarter:  { months: 3,  minDayWidth: 14 },
+  semester: { months: 6,  minDayWidth: 7 },
+  year:     { months: 12, minDayWidth: 3 }
 };
 
-// état en base -> [classe CSS de la barre, libellé affiché]
-const STATES = {
-  // projets
-  PLANNED:   ['planned',  'Planifié'],
-  ACTIVE:    ['active',   'En cours'],
-  COMPLETED: ['done',     'Terminé'],
-  // tâches
-  TODO:        ['planned',  'À faire'],
-  IN_PROGRESS: ['active',   'En cours'],
-  DONE:        ['done',     'Terminé'],
+// texte affiché pour chaque état
+const STATE_LABELS = {
+  planned: 'Planifié',
+  active: 'En cours',
+  done: 'Terminé'
 };
-
-// Formats de dates en français
-const fmtLong      = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); // 25 novembre 2026
-const fmtShort     = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });                 // 25 nov.
-const fmtMonth     = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });                 // novembre 2026
-const fmtMonthOnly = new Intl.DateTimeFormat('fr-FR', { month: 'long' });                                  // novembre
-const fmtMonthAbbr = new Intl.DateTimeFormat('fr-FR', { month: 'short' });                                 // nov.
-const fmtWeekday   = new Intl.DateTimeFormat('fr-FR', { weekday: 'narrow' });                              // L, M, J...
 
 
 /* ==========================================================
-   3. OUTILS
-   Petites fonctions réutilisées partout.
-   ========================================================== */
-// 'YYYY-MM-DD' -> Date (construite à la main pour éviter les décalages de fuseau)
-const parse = (s) => {
-  const [y, m, d] = s.slice(0, 10).split('-').map(Number);
-  return new Date(y, m - 1, d);
-};
-
-// Nombre de jours entre deux dates
-const diff = (a, b) => Math.round((a - b) / DAY);
-
-// Date + n jours
-const addDays = (date, n) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
-
-// 1er jour du mois situé n mois après `date`
-const addMonths = (date, n) => new Date(date.getFullYear(), date.getMonth() + n, 1);
-
-// Samedi ou dimanche ?
-const isWeekend = (date) => date.getDay() === 0 || date.getDay() === 6;
-
-// Échappe le HTML (protège contre l'injection de code via les noms)
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
-  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-
-/* ==========================================================
-   4. ÉTAT
-   Ce qui change quand l'utilisateur clique.
+   3. ÉTAT DE L'AFFICHAGE
    ========================================================== */
 const today = new Date();
 today.setHours(0, 0, 0, 0); // aujourd'hui à minuit
 
-let view   = 'quarter';           // échelle courante
-let cursor = addMonths(today, 0); // 1er jour du mois affiché
-const expanded = new Set();       // ids (texte) des projets dépliés
+let view = 'quarter';              // échelle choisie
+let cursor = addMonths(today, 0);  // 1er jour du premier mois affiché
 
 
 /* ==========================================================
-   5. GÉOMÉTRIE
-   Calcule la période visible et les largeurs en pixels.
+   4. OUTILS POUR LES DATES ET LE TEXTE
+   ========================================================== */
+// transforme 'AAAA-MM-JJ' en objet Date
+function parseDate(text) {
+  const parts = text.slice(0, 10).split('-'); // ignore l'heure éventuelle
+  const year = Number(parts[0]);
+  const month = Number(parts[1]) - 1; // en JavaScript, janvier = 0
+  const day = Number(parts[2]);
+  return new Date(year, month, day);
+}
+
+// nombre de jours entre deux dates
+function daysBetween(first, last) {
+  return Math.round((last - first) / ONE_DAY);
+}
+
+// ajoute des jours à une date
+function addDays(date, count) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + count);
+}
+
+// donne le 1er jour du mois situé "count" mois plus tard
+function addMonths(date, count) {
+  return new Date(date.getFullYear(), date.getMonth() + count, 1);
+}
+
+function isWeekend(date) {
+  return date.getDay() === 0 || date.getDay() === 6; // dimanche ou samedi
+}
+
+function formatLong(date) {
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function formatShort(date) {
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+}
+
+function formatMonth(date) {
+  return date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+}
+
+// empêche un nom de projet d'être interprété comme du HTML
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+
+/* ==========================================================
+   5. CALCUL DES DIMENSIONS
    ========================================================== */
 function getGeometry() {
-  const { months, minDay } = VIEWS[view];
+  const months = VIEWS[view].months;
+  const start = cursor;
+  const end = addMonths(start, months); // 1er jour APRÈS la période
+  const totalDays = daysBetween(start, end);
 
-  const start   = cursor;                    // 1er jour visible
-  const end     = addMonths(start, months);  // 1er jour APRÈS la période
-  const lastDay = addDays(end, -1);          // dernier jour visible
-  const total   = diff(end, start);          // nombre de jours visibles
+  let labelWidth = 250; // colonne des noms
+  if (window.innerWidth < 640) {
+    labelWidth = 140;
+  }
 
-  const labelW = window.innerWidth < 640 ? 140 : 250;      // colonne des noms
-  const avail  = Math.max(root.clientWidth - labelW, 0);   // place restante
-  const dw     = Math.max(minDay, avail / total);          // largeur d'un jour
-  const trackW = total * dw;                               // largeur de la frise
+  const availableWidth = root.clientWidth - labelWidth;
+  const dayWidth = Math.max(VIEWS[view].minDayWidth, availableWidth / totalDays);
 
-  return { months, start, end, lastDay, total, labelW, dw, trackW };
+  return {
+    months: months,
+    start: start,
+    end: end,
+    lastDay: addDays(end, -1),
+    totalDays: totalDays,
+    labelWidth: labelWidth,
+    dayWidth: dayWidth,
+    trackWidth: totalDays * dayWidth
+  };
 }
 
 
 /* ==========================================================
-   6. EN-TÊTE
-   Titre, ligne des mois, ligne des jours / semaines.
+   6. TITRE ET EN-TÊTE
    ========================================================== */
-// Titre au-dessus du diagramme
-function renderTitle({ months, start, lastDay }) {
-  if (!titleEl) return;
-  titleEl.textContent = (months === 1
-    ? fmtMonth.format(start)
-    : fmtMonthOnly.format(start) + ' ' + start.getFullYear() + ' - ' + fmtMonth.format(lastDay));
+function renderTitle(geometry) {
+  if (!titleElement) {
+    return;
+  }
+
+  let title = formatMonth(geometry.start);
+  if (geometry.months > 1) {
+    title = title + ' - ' + formatMonth(geometry.lastDay);
+  }
+
+  titleElement.textContent = title;
 }
 
-// Ligne des mois (largeur = nombre de jours du mois × largeur d'un jour)
-function monthsHeader({ months, start, dw }) {
+// ligne des mois
+function buildMonthsHeader(geometry) {
   let html = '';
-  for (let m = 0; m < months; m++) {
-    const ms = addMonths(start, m);
-    const me = addMonths(start, m + 1);
-    const w = diff(me, ms) * dw;
-    const label = w < 110 ? fmtMonthAbbr.format(ms) : fmtMonth.format(ms); // nom court si la case est étroite
-    html += `<div class="g-month" style="width:${w}px">${esc(label)}</div>`;
+
+  for (let i = 0; i < geometry.months; i++) {
+    const monthStart = addMonths(geometry.start, i);
+    const nextMonth = addMonths(geometry.start, i + 1);
+    const width = daysBetween(monthStart, nextMonth) * geometry.dayWidth;
+
+    let label = formatMonth(monthStart);
+    if (width < 110) {
+      label = monthStart.toLocaleDateString('fr-FR', { month: 'short' });
+    }
+
+    html += '<div class="g-month" style="width:' + width + 'px">' + label + '</div>';
   }
+
   return html;
 }
 
-// Une case par jour (utilisé quand la place le permet)
-function dayCells({ start, total, dw }) {
+// une case par jour (quand il y a assez de place)
+function buildDayCells(geometry) {
   let html = '';
-  for (let i = 0; i < total; i++) {
-    const d = addDays(start, i);
-    const cls = (isWeekend(d) ? ' is-weekend' : '') + (diff(d, today) === 0 ? ' is-today' : '');
-    html += `<div class="g-cell${cls}" style="width:${dw}px">` +
-      `<small>${esc(fmtWeekday.format(d))}</small><span>${d.getDate()}</span></div>`;
+
+  for (let i = 0; i < geometry.totalDays; i++) {
+    const date = addDays(geometry.start, i);
+
+    let classes = 'g-cell';
+    if (isWeekend(date)) {
+      classes += ' is-weekend';
+    }
+    if (daysBetween(today, date) === 0) {
+      classes += ' is-today';
+    }
+
+    const letter = date.toLocaleDateString('fr-FR', { weekday: 'narrow' });
+
+    html += '<div class="' + classes + '" style="width:' + geometry.dayWidth + 'px">';
+    html += '<small>' + letter + '</small><span>' + date.getDate() + '</span>';
+    html += '</div>';
   }
+
   return html;
 }
 
-// Une case par semaine (utilisé quand les jours sont trop étroits)
-function weekCells({ start, total, dw }) {
+// une case par semaine (quand les jours sont trop étroits)
+function buildWeekCells(geometry) {
   let html = '';
   let i = 0;
-  while (i < total) {
-    const d   = addDays(start, i);
-    const len = Math.min(7 - ((d.getDay() + 6) % 7), total - i); // jours jusqu'à dimanche
-    const w   = len * dw;
-    const hasToday = today >= d && diff(today, d) < len;
-    html += `<div class="g-cell g-cell--week${hasToday ? ' is-today' : ''}" style="width:${w}px">` +
-      (w >= 18 ? `<span>${d.getDate()}</span>` : '') + `</div>`;
-    i += len;
+
+  while (i < geometry.totalDays) {
+    const date = addDays(geometry.start, i);
+    const daysSinceMonday = (date.getDay() + 6) % 7;
+    const length = Math.min(7 - daysSinceMonday, geometry.totalDays - i);
+    const width = length * geometry.dayWidth;
+
+    let classes = 'g-cell g-cell--week';
+    const daysToToday = daysBetween(date, today);
+    if (daysToToday >= 0 && daysToToday < length) {
+      classes += ' is-today';
+    }
+
+    html += '<div class="' + classes + '" style="width:' + width + 'px">';
+    if (width >= 18) {
+      html += '<span>' + date.getDate() + '</span>';
+    }
+    html += '</div>';
+
+    i += length; // on passe à la semaine suivante
   }
+
   return html;
 }
 
-// Les deux lignes d'en-tête (mois + jours ou semaines)
-function header(g) {
-  const byDay = g.dw >= 30; // assez large pour afficher chaque jour
-  return `<div class="g-hrow"><div class="g-corner" style="width:${g.labelW}px">Projet</div>${monthsHeader(g)}</div>` +
-         `<div class="g-hrow"><div class="g-corner g-corner--sub" style="width:${g.labelW}px">${byDay ? 'Jours' : 'Semaines'}</div>` +
-         `${byDay ? dayCells(g) : weekCells(g)}</div>`;
+function buildHeader(geometry) {
+  let subTitle = 'Semaines';
+  let cells = '';
+
+  if (geometry.dayWidth >= 30) {
+    subTitle = 'Jours';
+    cells = buildDayCells(geometry);
+  } else {
+    cells = buildWeekCells(geometry);
+  }
+
+  const width = 'style="width:' + geometry.labelWidth + 'px"';
+
+  let html = '<div class="g-hrow"><div class="g-corner" ' + width + '>Projet</div>';
+  html += buildMonthsHeader(geometry) + '</div>';
+  html += '<div class="g-hrow"><div class="g-corner g-corner--sub" ' + width + '>' + subTitle + '</div>';
+  html += cells + '</div>';
+
+  return html;
 }
 
 
 /* ==========================================================
    7. FOND DU DIAGRAMME
-   Week-ends grisés, séparateurs de mois, ligne "aujourd'hui".
    ========================================================== */
-function background({ months, start, total, labelW, dw, trackW }) {
-  let inner = '';
+// week-ends grisés et traits entre les mois
+function buildBackground(geometry) {
+  let content = '';
 
-  // Bandes de week-end (seulement si les jours sont assez larges)
-  if (dw >= 6) {
-    for (let i = 0; i < total; i++) {
-      if (isWeekend(addDays(start, i))) {
-        inner += `<div class="g-we" style="left:${i * dw}px;width:${dw}px"></div>`;
+  if (geometry.dayWidth >= 6) {
+    for (let i = 0; i < geometry.totalDays; i++) {
+      if (isWeekend(addDays(geometry.start, i))) {
+        const left = i * geometry.dayWidth;
+        content += '<div class="g-we" style="left:' + left + 'px;width:' + geometry.dayWidth + 'px"></div>';
       }
     }
   }
 
-  // Trait vertical au début de chaque mois
-  for (let m = 0; m < months; m++) {
-    inner += `<div class="g-mline" style="left:${diff(addMonths(start, m), start) * dw}px"></div>`;
+  for (let i = 0; i < geometry.months; i++) {
+    const left = daysBetween(geometry.start, addMonths(geometry.start, i)) * geometry.dayWidth;
+    content += '<div class="g-mline" style="left:' + left + 'px"></div>';
   }
 
-  // Quadrillage par jour en vue détaillée
-  const cls = 'g-bg' + (dw >= 30 ? ' g-bg--days' : '');
-  return `<div class="${cls}" style="left:${labelW}px;width:${trackW}px;background-size:${dw}px 100%">${inner}</div>`;
+  let classes = 'g-bg';
+  if (geometry.dayWidth >= 30) {
+    classes += ' g-bg--days';
+  }
+
+  const style = 'left:' + geometry.labelWidth + 'px;width:' + geometry.trackWidth +
+    'px;background-size:' + geometry.dayWidth + 'px 100%';
+
+  return '<div class="' + classes + '" style="' + style + '">' + content + '</div>';
 }
 
-// Ligne verticale "aujourd'hui" (seulement si aujourd'hui est visible)
-function todayLine({ start, end, labelW, dw }) {
-  if (today < start || today >= end) return '';
-  return `<div class="g-today" style="left:${labelW + (diff(today, start) + 0.5) * dw}px"></div>`;
-}
+// trait vertical sur la date du jour
+function buildTodayLine(geometry) {
+  if (today < geometry.start || today >= geometry.end) {
+    return '';
+  }
 
-
-/* ==========================================================
-   8. BARRES
-   Dessine la barre d'un projet ou d'une tâche.
-   ========================================================== */
-function bar(item, href, g) {
-  if (!item.start || !item.end) return ''; // pas de dates : pas de barre
-
-  const s = parse(item.start);
-  const e = parse(item.end);
-
-  // On rogne la barre à la période visible
-  const vs = s < g.start   ? g.start   : s;
-  const ve = e > g.lastDay ? g.lastDay : e;
-  if (ve < vs) return ''; // entièrement hors période
-
-  const [cls, stateLabel] = STATES[item.state] || STATES.PLANNED;
-  const late = e < today && cls !== 'done' && cls !== 'archived'; // fin dépassée et non terminé
-
-  const left  = diff(vs, g.start) * g.dw;
-  const width = (diff(ve, vs) + 1) * g.dw; // +1 : le dernier jour est inclus
-
-  const range = fmtShort.format(s) + ' – ' + fmtShort.format(e);
-  const title = `${item.name} · ${stateLabel}${late ? ' (en retard)' : ''} · ${fmtLong.format(s)} → ${fmtLong.format(e)}`;
-
-  const classes = `g-bar g-bar--${cls}` +
-    (late ? ' is-late' : '') +
-    (s < g.start   ? ' clip-l' : '') +  // coupée à gauche
-    (e > g.lastDay ? ' clip-r' : '');   // coupée à droite
-
-  return `<a class="${classes}" href="${esc(href)}" style="left:${left}px;width:${width}px" title="${esc(title)}">` +
-    `${width > 120 ? esc(range) : ''}</a>`;
+  const left = geometry.labelWidth + (daysBetween(geometry.start, today) + 0.5) * geometry.dayWidth;
+  return '<div class="g-today" style="left:' + left + 'px"></div>';
 }
 
 
 /* ==========================================================
-   9. LIGNES
-   Une ligne = nom à gauche + barre à droite.
+   8. BARRES ET LIGNES DES PROJETS
    ========================================================== */
-function row({ child, label, barHtml }, { labelW, trackW }) {
-  return `<div class="g-row${child ? ' g-row--child' : ''}">` +
-    `<div class="g-label" style="width:${labelW}px">${label}</div>` +
-    `<div class="g-track" style="width:${trackW}px">${barHtml}</div></div>`;
+function buildBar(project, geometry) {
+  if (!project.start || !project.end) {
+    console.warn('Projet sans dates :', project);
+    return ''; // pas de dates, donc pas de barre
+  }
+
+  const start = parseDate(project.start);
+  const end = parseDate(project.end);
+
+  if (end < geometry.start || start > geometry.lastDay) {
+    return ''; // le projet est en dehors de la période affichée
+  }
+
+  let classes = 'g-bar g-bar--' + project.state;
+
+  // on coupe la barre si elle dépasse de la période
+  let visibleStart = start;
+  if (start < geometry.start) {
+    visibleStart = geometry.start;
+    classes += ' clip-l';
+  }
+
+  let visibleEnd = end;
+  if (end > geometry.lastDay) {
+    visibleEnd = geometry.lastDay;
+    classes += ' clip-r';
+  }
+
+  let title = project.name + ' · ' + STATE_LABELS[project.state];
+  if (end < today && project.state !== 'done') {
+    classes += ' is-late';
+    title += ' (en retard)';
+  }
+  title += ' · ' + formatLong(start) + ' → ' + formatLong(end);
+
+  const left = daysBetween(geometry.start, visibleStart) * geometry.dayWidth;
+  const width = (daysBetween(visibleStart, visibleEnd) + 1) * geometry.dayWidth; // +1 : dernier jour inclus
+
+  let text = '';
+  if (width > 120) {
+    text = formatShort(start) + ' – ' + formatShort(end);
+  }
+
+  return '<a class="' + classes + '" href="/projects/' + project.id + '"' +
+    ' style="left:' + left + 'px;width:' + width + 'px"' +
+    ' title="' + escapeHtml(title) + '">' + text + '</a>';
 }
 
-// Toutes les lignes : chaque projet, puis ses tâches s'il est déplié
-function rows(g) {
+// une ligne : le nom à gauche, la barre à droite
+function buildRow(project, geometry) {
+  let html = '<div class="g-row">';
+  html += '<div class="g-label" style="width:' + geometry.labelWidth + 'px">';
+  html += '<a href="/projects/' + project.id + '">' + escapeHtml(project.name) + '</a>';
+  html += '</div>';
+  html += '<div class="g-track" style="width:' + geometry.trackWidth + 'px">';
+  html += buildBar(project, geometry);
+  html += '</div></div>';
+  return html;
+}
+
+function buildRows(geometry) {
   let html = '';
 
-  projects.forEach((p) => {
-    const tasks = p.tasks || [];
-    const open  = expanded.has(String(p.id));
-
-    // Bouton chevron (ou espaceur s'il n'y a pas de tâches, pour garder l'alignement)
-    const toggle = tasks.length
-      ? `<button class="g-toggle" data-toggle="${esc(p.id)}" aria-expanded="${open}" ` +
-        `aria-label="${open ? 'Masquer' : 'Afficher'} les tâches de ${esc(p.name)}"></button>`
-      : '<span class="g-spacer"></span>';
-
-    html += row({
-      child: false,
-      label: toggle + `<a href="/projets/${esc(p.id)}">${esc(p.name)}</a>`,
-      barHtml: bar(p, `/projets/${p.id}`, g),
-    }, g);
-
-    if (open) {
-      tasks.forEach((t) => {
-        html += row({
-          child: true,
-          label: `<a href="/projets/${esc(p.id)}/taches/${esc(t.id)}">${esc(t.name)}</a>`,
-          barHtml: bar(t, `/projets/${p.id}/taches/${t.id}`, g),
-        }, g);
-      });
-    }
-  });
+  for (const project of projects) {
+    html += buildRow(project, geometry);
+  }
 
   return html;
 }
 
 
 /* ==========================================================
-   10. RENDU
-   Assemble tout et met à jour la page.
+   9. AFFICHAGE
    ========================================================== */
 function render() {
-  const g = getGeometry();
+  const geometry = getGeometry();
+  const totalWidth = geometry.labelWidth + geometry.trackWidth;
 
-  renderTitle(g);
+  renderTitle(geometry);
 
-  root.innerHTML =
-    `<div class="gantt" style="width:${g.labelW + g.trackW}px">` +
-      header(g) +
-      `<div class="g-body">${background(g)}${rows(g)}${todayLine(g)}</div>` +
-    `</div>`;
+  let html = '<div class="gantt" style="width:' + totalWidth + 'px">';
+  html += buildHeader(geometry);
+  html += '<div class="g-body">';
+  html += buildBackground(geometry);
+  html += buildRows(geometry);
+  html += buildTodayLine(geometry);
+  html += '</div></div>';
 
-  // Met en évidence le bouton d'échelle actif
-  document.querySelectorAll('[data-view]').forEach((b) =>
-    b.setAttribute('aria-pressed', b.dataset.view === view));
+  root.innerHTML = html;
+
+  // indique quel bouton d'échelle est actif
+  for (const button of document.querySelectorAll('[data-view]')) {
+    button.setAttribute('aria-pressed', button.dataset.view === view);
+  }
 }
 
 
 /* ==========================================================
-   11. INTERACTIONS
-   Boutons précédent / suivant / aujourd'hui, échelle,
-   dépliage des projets, redimensionnement.
+   10. BOUTONS
    ========================================================== */
-// Précédent / Suivant / Aujourd'hui
-document.querySelectorAll('[data-action]').forEach((btn) =>
-  btn.addEventListener('click', () => {
-    const step = VIEWS[view].months; // on avance du nombre de mois de l'échelle
-    const action = btn.dataset.action;
+// boutons précédent, suivant et aujourd'hui
+function handleAction(event) {
+  const action = event.currentTarget.dataset.action;
+  const step = VIEWS[view].months;
 
-    if (action === 'prev')  cursor = addMonths(cursor, -step);
-    if (action === 'next')  cursor = addMonths(cursor, step);
-    if (action === 'today') cursor = addMonths(today, 0);
+  if (action === 'prev') {
+    cursor = addMonths(cursor, -step);
+  } else if (action === 'next') {
+    cursor = addMonths(cursor, step);
+  } else if (action === 'today') {
+    cursor = addMonths(today, 0);
+  }
 
-    render();
-  }));
-
-// Changement d'échelle (mois / trimestre / semestre)
-document.querySelectorAll('[data-view]').forEach((btn) =>
-  btn.addEventListener('click', () => {
-    view = btn.dataset.view;
-    render();
-  }));
-
-// Déplier / replier un projet.
-// L'écouteur est sur `root` car render() recrée les boutons à chaque fois.
-root.addEventListener('click', (ev) => {
-  const btn = ev.target.closest('[data-toggle]');
-  if (!btn) return;
-
-  const id = btn.dataset.toggle;
-  expanded.has(id) ? expanded.delete(id) : expanded.add(id);
   render();
-});
+}
 
-// Redimensionnement : recalcule les largeurs
-window.addEventListener('resize', render);
+// boutons mois, trimestre, semestre, année
+function handleViewChange(event) {
+  view = event.currentTarget.dataset.view;
+  render();
+}
 
 
 /* ==========================================================
-   12. DÉMARRAGE
+   11. DÉMARRAGE
    ========================================================== */
-if (todayEl) todayEl.textContent = "Aujourd'hui : " + fmtLong.format(today);
+for (const button of document.querySelectorAll('[data-action]')) {
+  button.addEventListener('click', handleAction);
+}
+
+for (const button of document.querySelectorAll('[data-view]')) {
+  button.addEventListener('click', handleViewChange);
+}
+
+window.addEventListener('resize', render); // recalcule les largeurs
+
+if (todayElement) {
+  todayElement.textContent = "Aujourd'hui : " + formatLong(today);
+}
+
 render();

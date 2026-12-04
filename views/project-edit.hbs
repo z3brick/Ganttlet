@@ -18,7 +18,7 @@
 
   <section class="card">
     <h2 class="card__title">{{project.name}}</h2>
-    <form class="project-form" method="post" action="/projects/{{project.id}}/edit">
+    <form class="project-form" method="post" action="/projects/{{project.id}}">
       <label class="project-form__field project-form__field--wide">
         <span>Nom</span>
         <input class="field" type="text" name="name" value="{{project.name}}" required>
@@ -50,6 +50,10 @@
 
       <button class="btn btn--salmon" type="submit">Enregistrer</button>
       <a class="btn btn--ghost" href="/projects">Annuler</a>
+    </form>
+    <form method="post" action="/projects/{{project.id}}/delete"
+      onsubmit="return confirm('Supprimer définitivement ce projet ?');">
+      <button class="btn btn--ghost" type="submit">Supprimer</button>
     </form>
   </section>
 </main>

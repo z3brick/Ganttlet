@@ -1,0 +1,120 @@
+/* Labels affichés sur une tâche */
+.task-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.task-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border: 1px solid rgba(127, 127, 127, .35);
+  border-color: color-mix(in srgb, var(--label-color) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--label-color) 12%, transparent);
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+.task-label::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--label-color);
+}
+
+.task-label__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sélection des labels dans les formulaires */
+.label-picker {
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label-picker legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.label-picker__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.label-picker__item {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.label-picker__item input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.label-picker__item .task-label {
+  padding-block: 6px;
+  font-size: .85rem;
+  opacity: .65;
+}
+
+.label-picker__item input:checked + .task-label {
+  opacity: 1;
+  border-color: var(--label-color);
+  background: color-mix(in srgb, var(--label-color) 28%, transparent);
+  box-shadow: 0 0 0 1px var(--label-color);
+  font-weight: 600;
+}
+
+.label-picker__item input:checked + .task-label::after {
+  content: "✓";
+}
+
+.label-picker__item input:focus-visible + .task-label {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* État d'une tâche ou du projet */
+.task-state {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #1f2937;
+  background: #e5e7eb;
+}
+
+.task-state--planned { background: #dbeafe; color: #1e40af; }
+.task-state--active  { background: #ffedd5; color: #9a3412; }
+.task-state--done    { background: #dcfce7; color: #166534; }
+
+.task-state--planned::before { content: "Planifié"; }
+.task-state--active::before  { content: "En cours"; }
+.task-state--done::before    { content: "Terminé"; }
