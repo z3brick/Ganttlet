@@ -63,18 +63,16 @@ TODO D1-D4
 1. Entite A : _Project_
 2. Entite B : _Task_
 
-- F1  : A : création d'un projet.
-- F2  : A : liste de tous les projets, sur une page dédiée.
-- F3  : A : page de détail : nom du projet, date de début et de fin, résumé, liste des tâches (affichage diagramme Gantt), état.
-- F4  : A : modification dates, nom, résumé, tâches (ajout, suppression, modification), état
-- F5  : A : suppression du projet
-- F6  : B : création d'une tâche.
-- F7  : B : liste de toutes les tâches d'un projet sur la page du diagramme de Gantt. (TODO voir si ça colle avec le sujet (lister TOUTES TACHES globales))
-- F8  : B : page de détail : WBS (Work breakdown structure), nom de la tâche, date de début et de fin, résumé, liste des tâches enfant, état.
-- F9  : B : modification nom de la tâche, date de début et de fin, résumé, liste des tâches enfant (ajout, suppression, modification), état.
-- F10 : B : suppression de la tâche. (TODO : doit modifier le WBS de chaque tâche soeurs, et supprimer les enfants)
-
-TODO N1-N4
+- F1  : A : [création d'un projet.](http://localhost:8080/projects)
+- F2  : A : [liste de tous les projets, sur une page dédiée.](http://localhost:8080/projects)
+- F3  : A : [page de détail : nom du projet, date de début et de fin, résumé, liste des tâches (affichage diagramme Gantt), état.](http://localhost:8080/projects/1)
+- F4  : A : [modification dates, nom, résumé, tâches (ajout, suppression, modification), état](http://localhost:8080/projects/1/edit)
+- F5  : A : [suppression du projet](http://localhost:8080/projects/1/edit)
+- F6  : B : [création d'une tâche.](http://localhost:8080/projects/1)
+- F7  : B : [liste de toutes les tâches d'un projet.](http://localhost:8080/projects/1)
+- F8  : B : [page de détail : WBS (Work breakdown structure), nom de la tâche, date de début et de fin, résumé, liste des tâches enfant, état.](http://localhost:8080/projects/1)
+- F9  : B : [modification nom de la tâche, date de début et de fin, résumé, liste des tâches enfant (ajout, suppression, modification), état.](http://localhost:8080/tasks/1/edit)
+- F10 : B :[ suppression de la tâche. (TODO : doit modifier le WBS de chaque tâche soeurs, et supprimer les enfants)](http://localhost:8080/projects/1)
 
 - N1 : Une navigation principale, présente sur toutes les pages.
 - N2 : Tous les éléments sont cliquables : chaque fois qu'un élément est affiché dans une liste ou dans le détail d'un autre élément, il mène à sa page de détail.
