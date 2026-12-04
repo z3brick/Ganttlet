@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gantt</title>
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/labels.css">
+</head>
+<body>
+  {{> header}}
+
+<main>
+  <section class="hero">
+    <h1>Labels</h1>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">Ajouter un label</h2>
+    <form class="label-form" method="post" action="/labels">
+      <input class="field" type="text" name="name" placeholder="Nom du label" required>
+      <input class="field-color" type="color" name="color" value="#8CDECC" aria-label="Couleur du label">
+      <button class="btn btn--salmon" type="submit">Ajouter</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">Tous les labels</h2>
+
+    {{#if labels.length}}
+      <ul class="label-list">
+        {{#each labels}}
+          <li class="label-item">
+            <form class="label-form label-form--stack" method="post" action="/labels/{{this.id}}">
+              <input class="field" type="text" name="name" value="{{this.name}}" aria-label="Nom du label" required>
+              <input class="field-color" type="color" name="color" value="{{this.color}}" aria-label="Couleur">
+
+              <div class="label-actions">
+                <button class="btn btn--ghost" type="submit">Enregistrer</button>
+                <button class="btn btn--danger" type="submit"
+                        formaction="/labels/{{this.id}}/delete" formnovalidate
+                        onclick="return confirm('Supprimer le label « {{this.name}} » ?')">Supprimer</button>
+              </div>
+            </form>
+          </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p class="empty">Aucun label pour le moment. Ajoute le premier ci-dessus.</p>
+    {{/if}}
+  </section>
+</main>
+
+{{> footer}}
+</body>
+</html>

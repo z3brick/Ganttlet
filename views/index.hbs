@@ -1,18 +1,23 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>Ganttlet</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ganttlet</title>
+  <link rel="stylesheet" href="styles/style.css">
 </head>
 <body>
+  {{> header}}
 
-    {{> header}}
+  <main>
+    <section class="hero">
+      <h1>Vos projets favoris</h1>
+    </section>
 
-    <main>
-        <p>test</p>
-    </main>
+    {{> gantt projects=projects}}
+  </main>
 
-    {{> footer}}
-
+{{> footer}}
 </body>
 </html>

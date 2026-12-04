@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gantt</title>
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/labels.css">
+  <link rel="stylesheet" href="styles/projects.css">
+</head>
+<body>
+    {{> header}}
+
+<main>
+  <section class="hero">
+    <h1>Projets</h1>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">Ajouter un projet</h2>
+    <form class="project-form" method="post" action="/projects">
+      <label class="project-form__field project-form__field--wide">
+        <span>Nom</span>
+        <input class="field" type="text" name="name" placeholder="Nom du projet" required>
+      </label>
+
+      <label class="project-form__field">
+        <span>État</span>
+        <select class="field" name="state">
+          <option value="1">Planifié</option>
+          <option value="2">En cours</option>
+          <option value="3">Terminé</option>
+        </select>
+      </label>
+
+      <label class="project-form__field">
+        <span>Début</span>
+        <input class="field" type="date" name="dateStart" required>
+      </label>
+
+      <label class="project-form__field">
+        <span>Fin</span>
+        <input class="field" type="date" name="dateEnd" required>
+      </label>
+
+      <label class="project-form__field project-form__field--full">
+        <span>Résumé</span>
+        <textarea class="field" name="resume" rows="3" placeholder="De quoi parle ce projet ?"></textarea>
+      </label>
+
+      <button class="btn btn--salmon" type="submit">Ajouter</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">Tous les projets</h2>
+
+    {{#if projects.length}}
+      <ul class="project-list">
+        {{#each projects}}
+          <li class="project-item">
+            <div class="project-item__head">
+              <span class="badge" data-state="{{this.state}}"></span>
+
+              <form method="post" action="/projects/{{this.id}}/fav">
+                <button class="fav{{#if this.isFav}} is-fav{{/if}}" type="submit"
+                        aria-label="{{#if this.isFav}}Retirer des favoris{{else}}Ajouter aux favoris{{/if}}"
+                        aria-pressed="{{#if this.isFav}}true{{else}}false{{/if}}">
+                  {{#if this.isFav}}★{{else}}☆{{/if}}
+                </button>
+              </form>
+            </div>
+
+            <h3 class="project-item__name">
+              <a href="/projects/{{this.id}}">{{this.name}}</a>
+            </h3>
+
+            {{#if this.resume}}
+              <p class="project-item__resume">{{this.resume}}</p>
+            {{/if}}
+
+            <dl class="project-item__meta">
+              <div><dt>Début</dt><dd>{{formatDate this.periodStart}}</dd></div>
+              <div><dt>Fin</dt><dd>{{formatDate this.periodEnd}}</dd></div>
+            </dl>
+
+            <a class="btn btn--ghost" href="/projects/{{this.id}}">Ouvrir</a>
+          </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p class="empty">Aucun projet pour le moment. Ajoute le premier ci-dessus.</p>
+    {{/if}}
+  </section>
+</main>
+
+    {{> footer}}
+</body>
+</html>

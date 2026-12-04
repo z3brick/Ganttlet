@@ -1,0 +1,9 @@
+@import "color.css";
+
+.calendar{
+    background-color: var(--black2);
+    border-radius: 20th;
+}
+h1{
+    color: var(--black1);
+}

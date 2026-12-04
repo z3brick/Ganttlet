@@ -16,12 +16,12 @@ router.use(express.urlencoded());
 // define the home page route
 router.get('/', async (req, res) => {
   const projects = await projectsModel.getAllProjects();
-  res.render('projectsDebug', { projects });
+  res.render('projects', { projects });
 });
 
 router.get('/fav', async (req, res) => {
   const projects = await projectsModel.getFavProjects();
-  res.render('projectsDebug', { projects });
+  res.render('projects', { projects });
 });
 
 // define the project creation route
@@ -29,7 +29,7 @@ router.post('/', async (req, res) => {
   const data = req.body;
   await projectsModel.insertProject(data);
   const projects = await projectsModel.getAllProjects();
-  res.render('projectsDebug', {projects});
+  res.render('projects', {projects});
 });
 
 // define a single project page route
@@ -39,7 +39,7 @@ router.get('/:id', async (req, res) => {
   if(Number.isInteger(parseInt(id)))
   {
     const projects = await projectsModel.getProject(id);
-    res.render('projectsDebug', { projects });
+    res.render('projects', { projects });
   }
   else
   {
@@ -60,10 +60,20 @@ router.post('/:id', async (req, res) => {
 
     const projects = await projectsModel.getAllProjects();
 
-    res.render('projectsDebug', { projects });
+    res.render('projects', { projects });
   }
   else
   {
+    throw new Error("Id is not valid");
+  }
+});
+
+router.post('/:id/fav', async (req, res) => {
+  const id = req.params.id;
+  if (Number.isInteger(parseInt(id))) {
+    await projectsModel.toggleFav(id);
+    res.redirect('/projects');
+  } else {
     throw new Error("Id is not valid");
   }
 });
@@ -79,7 +89,7 @@ router.post('/:id/delete', async (req, res) => {
 
     const projects = await projectsModel.getAllProjects();
     
-    res.render('projectsDebug', { projects });
+    res.render('projects', { projects });
   }
   else
   {

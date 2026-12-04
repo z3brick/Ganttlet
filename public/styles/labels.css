@@ -1,0 +1,70 @@
+/* ---------- Labels ---------- */
+main > .card + .card{ margin-top: 1.5rem; }
+
+.field{
+    width: 100%;
+    padding: .55rem .8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--black1);
+    font: inherit;
+    transition: border-color .15s, box-shadow .15s;
+}
+.field::placeholder{ color: var(--muted); }
+.field:focus{
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px var(--lightTeal);
+}
+
+.field-color{
+    flex: none;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 3px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--white);
+    cursor: pointer;
+}
+.field-color::-webkit-color-swatch{ border: 0; border-radius: 7px; }
+
+.label-form{
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.label-form .field{ flex: 1 1 200px; width: auto; }
+.label-form--stack{ flex-direction: column; }
+.label-form--stack .field{ flex: none; width: 100%; }
+.label-form--stack .btn{ align-self: flex-start; }
+
+.label-list{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.label-item{
+    padding: 1rem;
+    background: var(--white2);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--teal);
+    border-radius: 12px;
+}
+
+/* ---------- Suppression d'un label (à ajouter à la fin de labels.css) ---------- */
+.label-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.btn--danger{
+    background: var(--white);
+    border-color: var(--salmon);
+    color: var(--black1);
+}
+.btn--danger:hover{ background: var(--lightSalmon); }

@@ -1,6 +1,14 @@
+<header class="navbar">
+  <div class="navbar__inner">
+    <a class="brand" href="/" aria-label="Accueil Gantt">
+      <span>Ganttlet</span>
+    </a>
 
-<header>
-    <nav>
-        <a href="/">Accueil</a>
+    <nav class="navbar__menu" aria-label="Navigation principale">
+      <a class="nav-link {{#if (eq active 'home')}}is-active{{/if}}" href="/">Accueil</a>
+      <a class="nav-link {{#if (eq active 'projets')}}is-active{{/if}}" href="/projects">Projets</a>
+      <a class="nav-link {{#if (eq active 'labels')}}is-active{{/if}}" href="/labels">Labels</a>
+      <a class="btn btn--salmon nav-cta" href="/projects">+ Nouveau projet</a>
     </nav>
+  </div>
 </header>
