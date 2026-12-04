@@ -28,12 +28,27 @@ const labels = require('./controllers/LabelsController');
 const projects = require('./controllers/ProjectsController');
 const tasks = require('./controllers/TasksController');
 
+const projectsModel = require('./models/ProjectsModel');
+
 app.use("/labels", labels);
 app.use("/projects", projects);
 app.use("/tasks", tasks);
 
-app.get("/", (req, res) => {
-    res.render('index');
+app.get('/', async function (req, res) {
+  const favorites = await projectsModel.getFavProjects();
+  const projects = [];
+
+  for (const favorite of favorites) {
+    projects.push({
+      id: favorite.id,
+      name: favorite.name,
+      state: favorite.stateName,
+      start: projectsModel.toInputDate(favorite.periodStart),
+      end: projectsModel.toInputDate(favorite.periodEnd)
+    });
+  }
+
+  res.render('index', { projects: projects });
 });
 
 // TODO : redirect to 404 not found

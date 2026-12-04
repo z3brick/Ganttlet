@@ -3,6 +3,7 @@
 const express = require('express');
 const router = express.Router();
 const tasksModel = require("../models/TasksModel");
+const projectsModel = require("../models/ProjectsModel"); // pour toInputDate
 
 // middleware that is specific to this router
 const timeLog = (req, res, next) => {
@@ -55,7 +56,7 @@ router.post('/', async (req, res) => {
   const data = req.body;
 
   await tasksModel.insertTask(data);
-  res.redirect(`/tasks/project/${parseInt(data.project_id)}`);
+  res.redirect(`/projects/${parseInt(data.project_id)}`);
 });
 
 // define a single task page route
@@ -73,7 +74,7 @@ router.post('/:id', async (req, res) => {
   const id = parseId(req.params.id, "Task id");
 
   const projectId = await tasksModel.updateTask(id, req.body);
-  res.redirect(`/tasks/project/${projectId}`);
+  res.redirect(`/projects/${projectId}`);
 });
 
 // define a delete task route
@@ -81,7 +82,41 @@ router.post('/:id/delete', async (req, res) => {
   const id = parseId(req.params.id);
 
   const projectId = await tasksModel.deleteTask(id);
-  res.redirect(`/tasks/project/${projectId}`);
+  res.redirect(`/projects/${projectId}`);
+});
+
+router.get('/:id/edit', async (req, res) => {
+  const id = parseId(req.params.id, "Task id");
+
+  const result = await tasksModel.getTask(id);
+  const task = Array.isArray(result) ? result[0] : result;
+  if (!task) return res.status(404).render('404');
+
+  const all = await tasksModel.getAllTasks(task.project_id);
+
+  // une tâche ne peut pas avoir pour parent elle-même ou une de ses sous-tâches
+  const isSelfOrChild = (t) => {
+    for (let c = t; c; c = all.find((p) => p.id === c.parent_id)) {
+      if (c.id === task.id) return true;
+    }
+    return false;
+  };
+
+  const state = Number(task.state_id);
+
+    const checkedIds = task.labels.map((l) => l.id);
+  const labels = (await tasksModel.getAllLabels())
+    .map((l) => ({ ...l, checked: checkedIds.includes(l.id) }));
+  res.render('task-edit', {
+    task,
+    labels,
+    parents: all
+      .filter((t) => !isSelfOrChild(t))
+      .map((t) => ({ ...t, selected: t.id === task.parent_id })),
+    dateStart: projectsModel.toInputDate(task.periodStart),
+    dateEnd: projectsModel.toInputDate(task.periodEnd),
+    states: { planned: state === 1, inProgress: state === 2, done: state === 3 },
+  });
 });
 
 // handle 404 not found

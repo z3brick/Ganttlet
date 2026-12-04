@@ -3,6 +3,7 @@
 const express = require('express');
 const router = express.Router();
 const projectsModel = require("../models/ProjectsModel");
+const tasksModel = require("../models/TasksModel");
 
 // middleware that is specific to this router
 const timeLog = (req, res, next) => {
@@ -36,10 +37,17 @@ router.post('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   // check if id is a valid integer
   const id = req.params.id;
-  if(Number.isInteger(parseInt(id)))
+  if (Number.isInteger(parseInt(id)))
   {
-    const projects = await projectsModel.getProject(id);
-    res.render('projects', { projects });
+    const [project] = await projectsModel.getProject(id);
+
+    if (!project) {
+      return res.status(404).render('404');
+    }
+
+    const tasks = tasksModel.flattenTasks(await tasksModel.getAllTasks(parseInt(id)));
+    const labels = await tasksModel.getAllLabels();
+    res.render('project', { project, tasks, labels });
   }
   else
   {
@@ -50,17 +58,12 @@ router.get('/:id', async (req, res) => {
 // define an update project route
 
 router.post('/:id', async (req, res) => {
-  // check if id is a valid integer
   const id = req.params.id;
-  const data = req.body;
-  
-  if(Number.isInteger(parseInt(id)))
+
+  if (Number.isInteger(parseInt(id)))
   {
-    await projectsModel.updateProject(id, data);
-
-    const projects = await projectsModel.getAllProjects();
-
-    res.render('projects', { projects });
+    await projectsModel.updateProject(id, req.body);
+    res.redirect('/projects');
   }
   else
   {
@@ -86,16 +89,49 @@ router.post('/:id/delete', async (req, res) => {
   if(Number.isInteger(parseInt(id)))
   {
     await projectsModel.deleteProject(id);
-
-    const projects = await projectsModel.getAllProjects();
-    
-    res.render('projects', { projects });
+    res.redirect('/projects');
   }
   else
   {
     throw new Error("Id is not valid");
   }
 });
+
+// define the project edit page route
+router.get('/:id/edit', async (req, res) => {
+  // check if id is a valid integer
+  const id = req.params.id;
+  if (Number.isInteger(parseInt(id)))
+  {
+    const result = await projectsModel.getProject(id);
+    // getProject peut renvoyer un tableau ou un seul objet
+    const project = Array.isArray(result) ? result[0] : result;
+
+    const all = tasksModel.flattenTasks(await tasksModel.getAllTasks(project.id));
+
+    if (!project) {
+      return res.status(404).render('404');
+    }
+
+    const state = Number(project.state_id);
+    res.render('project-edit', {
+      project,
+      dateStart: projectsModel.toInputDate(project.periodStart),
+      dateEnd: projectsModel.toInputDate(project.periodEnd),
+      states: {
+        planned: state === 1,
+        inProgress: state === 2,
+        done: state === 3,
+      },
+    });
+  }
+  else
+  {
+    throw new Error("Id is not valid");
+  }
+});
+
+
 
 // handle 404 not found
 router.all(`*splat`, (req,res) => {

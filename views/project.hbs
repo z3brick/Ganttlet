@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{project.name}} - Gantt</title>
+  <link rel="stylesheet" href="/styles/style.css">
+  <link rel="stylesheet" href="/styles/labels.css">
+  <link rel="stylesheet" href="/styles/projects.css">
+  <link rel="stylesheet" href="/styles/tasks.css">
+</head>
+<body>
+    {{> header}}
+
+<main>
+  <section class="hero">
+    <h1>{{project.name}}</h1>
+  </section>
+
+  <section class="card">
+    <div class="project-item__head">
+      <span class="task-state task-state--{{project.stateName}}"></span>
+
+      <form method="post" action="/projects/{{project.id}}/fav">
+        <button class="fav{{#if project.isFav}} is-fav{{/if}}" type="submit"
+                aria-label="{{#if project.isFav}}Retirer des favoris{{else}}Ajouter aux favoris{{/if}}"
+                aria-pressed="{{#if project.isFav}}true{{else}}false{{/if}}">
+          {{#if project.isFav}}★{{else}}☆{{/if}}
+        </button>
+      </form>
+    </div>
+
+    <h2 class="card__title">Résumé</h2>
+    {{#if project.resume}}
+      <p class="project-item__resume">{{project.resume}}</p>
+    {{else}}
+      <p class="empty">Aucun résumé pour ce projet.</p>
+    {{/if}}
+
+    <dl class="project-item__meta">
+      <div><dt>Début</dt><dd>{{formatDate project.periodStart}}</dd></div>
+      <div><dt>Fin</dt><dd>{{formatDate project.periodEnd}}</dd></div>
+    </dl>
+
+    <a class="btn btn--ghost" href="/projects">Retour</a>
+    <a class="btn btn--salmon" href="/projects/{{project.id}}/edit">Modifier</a>
+
+    <form method="post" action="/projects/{{project.id}}/delete"
+          onsubmit="return confirm('Supprimer définitivement ce projet ?');">
+      <button class="btn btn--ghost" type="submit">Supprimer</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2 class="card__title">Ajouter une tâche</h2>
+    <form class="project-form" method="post" action="/tasks">
+      <input type="hidden" name="project_id" value="{{project.id}}">
+
+      <label class="project-form__field project-form__field--wide">
+        <span>Nom</span>
+        <input class="field" type="text" name="name" required>
+      </label>
+
+      <label class="project-form__field">
+        <span>État</span>
+        <select class="field" name="state_id">
+          <option value="1">Planifié</option>
+          <option value="2">En cours</option>
+          <option value="3">Terminé</option>
+        </select>
+      </label>
+
+      <label class="project-form__field">
+        <span>Tâche parente</span>
+        <select class="field" name="parent">
+          <option value="">Aucune</option>
+          {{#each tasks}}
+            <option value="{{this.id}}">{{this.WBS}} {{this.name}}</option>
+          {{/each}}
+        </select>
+      </label>
+
+      <label class="project-form__field">
+        <span>Début</span>
+        <input class="field" type="date" name="dateStart" required>
+      </label>
+
+      <label class="project-form__field">
+        <span>Fin</span>
+        <input class="field" type="date" name="dateEnd" required>
+      </label>
+
+      <fieldset class="label-picker project-form__field--full">
+        <legend>Labels</legend>
+        <input type="hidden" name="label_ids" value="">
+        <div class="label-picker__list">
+          {{#each labels}}
+            <label class="label-picker__item" title="{{this.name}}">
+              <input type="checkbox" name="label_ids" value="{{this.id}}">
+              <span class="task-label" style="--label-color: {{this.color}}">
+                <span class="task-label__name">{{this.name}}</span>
+              </span>
+            </label>
+          {{else}}
+            <p class="empty">Aucun label créé.</p>
+          {{/each}}
+        </div>
+      </fieldset>
+
+      <label class="project-form__field project-form__field--full">
+        <span>Résumé</span>
+        <textarea class="field" name="resume" rows="3"></textarea>
+      </label>
+
+      <button class="btn btn--salmon" type="submit">Ajouter</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">Tâches du projet</h2>
+
+    {{#if tasks.length}}
+      <ul class="project-list">
+        {{#each tasks}}
+          <li class="project-item">
+            <div class="project-item__head">
+              <span class="task-state task-state--{{this.stateName}}"></span>
+            </div>
+
+            <h3 class="project-item__name">{{this.WBS}} {{this.name}}</h3>
+
+            {{#if this.labels.length}}
+              <ul class="task-labels" aria-label="Labels">
+                {{#each this.labels}}
+                  <li class="task-label" style="--label-color: {{this.color}}" title="{{this.name}}">
+                    <span class="task-label__name">{{this.name}}</span>
+                  </li>
+                {{/each}}
+              </ul>
+            {{/if}}
+
+            {{#if this.resume}}
+              <p class="project-item__resume">{{this.resume}}</p>
+            {{/if}}
+
+            <dl class="project-item__meta">
+              <div><dt>Début</dt><dd>{{formatDate this.periodStart}}</dd></div>
+              <div><dt>Fin</dt><dd>{{formatDate this.periodEnd}}</dd></div>
+            </dl>
+
+            <a class="btn btn--ghost" href="/tasks/{{this.id}}/edit">Modifier</a>
+
+            <form method="post" action="/tasks/{{this.id}}/delete"
+                  onsubmit="return confirm('Supprimer cette tâche ?');">
+              <button class="btn btn--ghost" type="submit">Supprimer</button>
+            </form>
+          </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p class="empty">Aucune tâche pour ce projet.</p>
+    {{/if}}
+  </section>
+</main>
+
+    {{> footer}}
+</body>
+</html>

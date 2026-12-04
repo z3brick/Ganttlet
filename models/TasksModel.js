@@ -9,10 +9,9 @@ const {
   labelizeTable,
   periodTable
 } = require("../db/schema");
-const { eq, and, isNull, like } = require("drizzle-orm");
+const { eq, and, isNull, like, inArray } = require("drizzle-orm");
 const { alias } = require("drizzle-orm/sqlite-core");
 const { getProject } = require("./ProjectsModel");
-const { getLabel } = require("./LabelsModel");
 const { getState } = require("./StatesModel");
 
 // alias which permits to make selfjoins
@@ -142,6 +141,90 @@ async function rewriteDescendants(oldProjectId, oldWbs, newWbs, newProjectId) {
   }
 }
 
+/**
+ * Transforme l'arborescence en liste à plat (parent puis sous-tâches),
+ * triée numériquement par WBS ("2" avant "10").
+ */
+function flattenTasks(tasks) {
+  return [...tasks]
+    .sort((a, b) => a.WBS.localeCompare(b.WBS, undefined, { numeric: true }))
+    .flatMap((task) => [task, ...flattenTasks(task.childs ?? [])]);
+}
+
+/**
+ * Lit les dates du formulaire. La base impose start < end.
+ */
+function parseDates(data) {
+  const start = new Date(data.dateStart);
+  const end = new Date(data.dateEnd);
+
+  if (isNaN(start) || isNaN(end) || start >= end) {
+    throw new Error("Task dates are not valid ! (end must be after start)");
+  }
+
+  return { start, end };
+}
+
+// Labels --------------------------------------------------------
+
+/** Tous les labels existants. */
+async function getAllLabels() {
+  return db.select().from(labelTable).orderBy(labelTable.name);
+}
+
+/**
+ * Lit les labels cochés dans le formulaire (chaîne, tableau ou absent).
+ * Retourne undefined si le champ est absent, sinon un tableau d'ids valides.
+ */
+async function parseLabelIds(value) {
+  if (value === undefined) return undefined;
+
+  const ids = [...new Set([].concat(value).filter((v) => v !== "").map(Number))];
+  if (!ids.length) return [];
+
+  const found = ids.every(Number.isInteger)
+    ? await db.select({ id: labelTable.id }).from(labelTable).where(inArray(labelTable.id, ids))
+    : [];
+
+  if (found.length !== ids.length) {
+    throw new Error("Task label is not valid !");
+  }
+
+  return ids;
+}
+
+/** Remplace les labels d'une tâche. */
+async function setTaskLabels(taskId, labelIds) {
+  await db.delete(labelizeTable).where(eq(labelizeTable.task_id, taskId));
+
+  if (labelIds.length) {
+    await db.insert(labelizeTable)
+      .values(labelIds.map((label_id) => ({ task_id: taskId, label_id })));
+  }
+}
+
+/** Ajoute à chaque tâche son tableau `labels`. */
+async function addLabels(tasks) {
+  if (!tasks.length) return tasks;
+
+  const rows = await db.select({
+      task_id: labelizeTable.task_id,
+      id: labelTable.id,
+      name: labelTable.name,
+      color: labelTable.color
+    })
+    .from(labelizeTable)
+    .innerJoin(labelTable, eq(labelTable.id, labelizeTable.label_id))
+    .where(inArray(labelizeTable.task_id, tasks.map((t) => t.id)))
+    .orderBy(labelTable.name);
+
+  for (const task of tasks) {
+    task.labels = rows.filter((r) => r.task_id === task.id);
+  }
+
+  return tasks;
+}
+
 // Create --------------------------------------------------------
 
 async function insertTask(newTask) {
@@ -162,11 +245,8 @@ async function insertTask(newTask) {
     throw new Error("Task project is not valid !");
   }
 
-  // check if label is valid
-  // -- Throw error if label is not valid (not null and not already in db)
-  if (newTask.label_id && !( (await getLabel(newTask.label_id)).length) ) {
-    throw new Error("Task label is not valid !");
-  }
+  // check if labels are valid
+  const labelIds = await parseLabelIds(newTask.label_ids);
 
   // check if state is valid
   // -- Throw error if state is not valid (not null and not already in db)
@@ -174,22 +254,32 @@ async function insertTask(newTask) {
     throw new Error("Task state is not valid !");
   }
 
+  const dates = parseDates(newTask);
+
   // calculate WBS
-  console.log(newTask.project_id);
   const wbs = await getNextWbs(
     parseInt(newTask.project_id),
     newTask.parent ? parseInt(newTask.parent) : null
   );
 
-  await db.insert(taskTable).values({
+  // create the period first, to get its id
+  const [period] = await db.insert(periodTable)
+    .values(dates)
+    .returning({ id: periodTable.id });
+
+  const [task] = await db.insert(taskTable).values({
     WBS: wbs,
     name: newTask.name,
     resume: newTask.resume,
     project_id: newTask.project_id,
-    parent_id: newTask.parent,
+    parent: newTask.parent ? parseInt(newTask.parent) : null,
     state_id: newTask.state_id,
-    period_id: newTask.period_id
-  });
+    period_id: period.id
+  }).returning({ id: taskTable.id });
+
+  if (labelIds) {
+    await setTaskLabels(task.id, labelIds);
+  }
 }
 
 // Read --------------------------------------------------------
@@ -209,7 +299,7 @@ async function getAllTasks(projectId) {
     .groupBy(taskTable.id)
     .orderBy(taskTable.WBS);
 
-  return arrangeTasks(tasks);
+  return arrangeTasks(await addLabels(tasks));
 }
 
 // TODO Add childs -> get all tasks puis récupérer dans l'arborescence
@@ -218,12 +308,9 @@ async function getTask(req) {
     throw new Error("Task id is not valid");
   }
   const tasks = await selectTasks()
-    .where( eq(taskTable.id, req) )
+    .where( eq(taskTable.id, parseInt(req)) )
     .groupBy(taskTable.id);
-
-  const childs = tasks.getAllSubtasks(req);
-  tasks[0].childs.push(childs);
-  return tasks;
+  return addLabels(tasks);
 }
 
 /**
@@ -274,11 +361,8 @@ async function updateTask(id, newTask) {
     throw new Error("Task project is not valid !");
   }
  
-  // check if label is valid
-  // -- Throw error if label is not valid (not null and not already in db)
-  if (newTask.label_id && !( ( await getLabel(parseInt(newTask.label_id))).length ) ) {
-    throw new Error("Task label is not valid !");
-  }
+  // check if labels are valid
+  const labelIds = await parseLabelIds(newTask.label_ids);
  
   // check if state is valid
   // -- Throw error if state is not valid (not null and not already in db)
@@ -306,7 +390,7 @@ async function updateTask(id, newTask) {
   }
  
   const newState  = newTask.state_id  ? parseInt(newTask.state_id)  : oldTask.state_id;
-  const newPeriod = newTask.period_id ? parseInt(newTask.period_id) : oldTask.period_id;
+  const dates = parseDates(newTask);
  
   // Only keep what really changed
   const changes = {};
@@ -324,10 +408,6 @@ async function updateTask(id, newTask) {
     changes.state_id = newState;
   }
  
-  if (newPeriod !== oldTask.period_id) {
-    changes.period_id = newPeriod;
-  }
- 
   // calculate WBS : only if the task changes layer (parent or project)
   const hasMoved = newParent !== oldParent || newProject !== oldProject;
   let wbs = oldWbs;
@@ -337,9 +417,18 @@ async function updateTask(id, newTask) {
  
     changes.WBS = wbs;
     changes.project_id = newProject;
-    changes.parent_id = newParent;
+    changes.parent = newParent;
   }
  
+  // the dates are stored in the period table
+  await db.update(periodTable)
+    .set(dates)
+    .where( eq(periodTable.id, oldTask.period_id) );
+
+  if (labelIds) {
+    await setTaskLabels(id, labelIds);
+  }
+
   // nothing changed : no query
   if (Object.keys(changes).length > 0) {
     await db.update(taskTable)
@@ -374,5 +463,7 @@ module.exports = {  insertTask,
                     getAllTasks,
                     getTask,
                     getAllSubtasks,
+                    flattenTasks,
+                    getAllLabels,
                     updateTask,
                     deleteTask };

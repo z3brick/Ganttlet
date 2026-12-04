@@ -1,13 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gantt</title>
-  <link rel="stylesheet" href="styles/style.css">
-  <link rel="stylesheet" href="styles/labels.css">
-  <link rel="stylesheet" href="styles/projects.css">
+  <link rel="stylesheet" href="/styles/style.css">
+  <link rel="stylesheet" href="/styles/labels.css">
+  <link rel="stylesheet" href="/styles/projects.css">
+  <link rel="stylesheet" href="/styles/tasks.css">
 </head>
 <body>
     {{> header}}
@@ -61,7 +61,7 @@
         {{#each projects}}
           <li class="project-item">
             <div class="project-item__head">
-              <span class="badge" data-state="{{this.state}}"></span>
+              <span class="task-state task-state--{{this.stateName}}"></span>
 
               <form method="post" action="/projects/{{this.id}}/fav">
                 <button class="fav{{#if this.isFav}} is-fav{{/if}}" type="submit"
@@ -86,6 +86,7 @@
             </dl>
 
             <a class="btn btn--ghost" href="/projects/{{this.id}}">Ouvrir</a>
+            <a class="btn btn--ghost" href="/projects/{{this.id}}/edit">Modifier</a>
           </li>
         {{/each}}
       </ul>

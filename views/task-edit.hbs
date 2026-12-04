@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modifier la tâche</title>
+  <link rel="stylesheet" href="/styles/style.css">
+  <link rel="stylesheet" href="/styles/labels.css">
+  <link rel="stylesheet" href="/styles/projects.css">
+  <link rel="stylesheet" href="/styles/tasks.css">
+</head>
+<body>
+    {{> header}}
+
+<main>
+  <section class="hero">
+    <h1>Modifier la tâche</h1>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">{{task.name}}</h2>
+    <form class="project-form" method="post" action="/tasks/{{task.id}}">
+      <input type="hidden" name="project_id" value="{{task.project_id}}">
+
+      <label class="project-form__field project-form__field--wide">
+        <span>Nom</span>
+        <input class="field" type="text" name="name" value="{{task.name}}" required>
+      </label>
+
+      <label class="project-form__field">
+        <span>État</span>
+        <select class="field" name="state_id">
+          <option value="1" {{#if states.planned}}selected{{/if}}>Planifié</option>
+          <option value="2" {{#if states.inProgress}}selected{{/if}}>En cours</option>
+          <option value="3" {{#if states.done}}selected{{/if}}>Terminé</option>
+        </select>
+      </label>
+
+      <label class="project-form__field">
+        <span>Tâche parente</span>
+        <select class="field" name="parent">
+          <option value="">Aucune</option>
+          {{#each parents}}
+            <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.WBS}} {{this.name}}</option>
+          {{/each}}
+        </select>
+      </label>
+
+      <label class="project-form__field">
+        <span>Début</span>
+        <input class="field" type="date" name="dateStart" value="{{dateStart}}" required>
+      </label>
+
+      <label class="project-form__field">
+        <span>Fin</span>
+        <input class="field" type="date" name="dateEnd" value="{{dateEnd}}" required>
+      </label>
+
+      <fieldset class="label-picker project-form__field--full">
+        <legend>Labels</legend>
+        <input type="hidden" name="label_ids" value="">
+        <div class="label-picker__list">
+          {{#each labels}}
+            <label class="label-picker__item" title="{{this.name}}">
+              <input type="checkbox" name="label_ids" value="{{this.id}}" {{#if this.checked}}checked{{/if}}>
+              <span class="task-label" style="--label-color: {{this.color}}">
+                <span class="task-label__name">{{this.name}}</span>
+              </span>
+            </label>
+          {{else}}
+            <p class="empty">Aucun label créé.</p>
+          {{/each}}
+        </div>
+      </fieldset>
+
+      <label class="project-form__field project-form__field--full">
+        <span>Résumé</span>
+        <textarea class="field" name="resume" rows="3">{{task.resume}}</textarea>
+      </label>
+
+      <button class="btn btn--salmon" type="submit">Enregistrer</button>
+      <a class="btn btn--ghost" href="/projects/{{task.project_id}}">Annuler</a>
+    </form>
+  </section>
+</main>
+
+    {{> footer}}
+</body>
+</html>
