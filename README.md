@@ -30,6 +30,11 @@ cd <Ganttlet>
 ```
 
 2. Configurer le projet
+- Windows : 
+```bash
+npm run build-win
+```
+- MACOS or Unix : 
 ```bash
 npm run build
 ```
