@@ -18,8 +18,11 @@
     "doc": "docs"
   },
   "scripts": {
+    "build": "cp .env.example .env && npm install && npm run migrate-db && npm run seed",
+    "start": "node app.js",
     "test": "test",
     "dev": "nodemon app.js",
+    "migrate-db": "",
     "seed": "node db/insertSeed.js"
   },
   "dependencies": {
