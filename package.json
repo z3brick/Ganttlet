@@ -18,7 +18,8 @@
     "doc": "docs"
   },
   "scripts": {
-    "build": "./build.sh",
+    "build-win": "copy .env.example .env && npm install && npm run migrate-db && npm run seed",
+    "build": "cp .env.example .env && npm install && npm run migrate-db && npm run seed",
     "start": "node app.js",
     "test": "test",
     "dev": "nodemon app.js",
