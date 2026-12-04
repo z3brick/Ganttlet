@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modifier le projet</title>
+  <link rel="stylesheet" href="/styles/style.css">
+  <link rel="stylesheet" href="/styles/labels.css">
+  <link rel="stylesheet" href="/styles/projects.css">
+</head>
+<body>
+    {{> header}}
+
+<main>
+  <section class="hero">
+    <h1>Modifier le projet</h1>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">{{project.name}}</h2>
+    <form class="project-form" method="post" action="/projects/{{project.id}}/edit">
+      <label class="project-form__field project-form__field--wide">
+        <span>Nom</span>
+        <input class="field" type="text" name="name" value="{{project.name}}" required>
+      </label>
+
+      <label class="project-form__field">
+        <span>État</span>
+        <select class="field" name="state">
+          <option value="1" {{#if states.planned}}selected{{/if}}>Planifié</option>
+          <option value="2" {{#if states.inProgress}}selected{{/if}}>En cours</option>
+          <option value="3" {{#if states.done}}selected{{/if}}>Terminé</option>
+        </select>
+      </label>
+
+      <label class="project-form__field">
+        <span>Début</span>
+        <input class="field" type="date" name="dateStart" value="{{dateStart}}" required>
+      </label>
+
+      <label class="project-form__field">
+        <span>Fin</span>
+        <input class="field" type="date" name="dateEnd" value="{{dateEnd}}" required>
+      </label>
+
+      <label class="project-form__field project-form__field--full">
+        <span>Résumé</span>
+        <textarea class="field" name="resume" rows="3">{{project.resume}}</textarea>
+      </label>
+
+      <button class="btn btn--salmon" type="submit">Enregistrer</button>
+      <a class="btn btn--ghost" href="/projects">Annuler</a>
+    </form>
+  </section>
+</main>
+
+    {{> footer}}
+</body>
+</html>

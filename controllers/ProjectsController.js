@@ -97,6 +97,38 @@ router.post('/:id/delete', async (req, res) => {
   }
 });
 
+// define the project edit page route
+router.get('/:id/edit', async (req, res) => {
+  // check if id is a valid integer
+  const id = req.params.id;
+  if (Number.isInteger(parseInt(id)))
+  {
+    const result = await projectsModel.getProject(id);
+    // getProject peut renvoyer un tableau ou un seul objet
+    const project = Array.isArray(result) ? result[0] : result;
+
+    if (!project) {
+      return res.status(404).render('404');
+    }
+
+    const state = Number(project.state);
+    res.render('project-edit', {
+      project,
+      dateStart: toInputDate(project.periodStart),
+      dateEnd: toInputDate(project.periodEnd),
+      states: {
+        planned: state === 1,
+        inProgress: state === 2,
+        done: state === 3,
+      },
+    });
+  }
+  else
+  {
+    throw new Error("Id is not valid");
+  }
+});
+
 // handle 404 not found
 router.all(`*splat`, (req,res) => {
     res.render("404");

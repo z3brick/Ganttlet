@@ -123,10 +123,19 @@ async function deleteProject(req) {
         .where( eq(projectTable.id, req) )
 }
 
+const toInputDate = (d) => {
+  if (!d) return '';
+  const date = new Date(d);
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${mm}-${dd}`;
+};
+
 module.exports = {  insertProject, 
                     getAllProjects, 
                     getProject, 
                     getFavProjects,
                     updateProject, 
                     toggleFav,
+                    toInputDate,
                     deleteProject };
