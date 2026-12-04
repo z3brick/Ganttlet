@@ -23,7 +23,7 @@
     "start": "node app.js",
     "test": "test",
     "dev": "nodemon app.js",
-    "migrate-db": "",
+    "migrate-db": "npx drizzle-kit migrate",
     "seed": "node db/insertSeed.js"
   },
   "dependencies": {
