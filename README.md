@@ -76,5 +76,5 @@ TODO D1-D4
 
 - N1 : Une navigation principale, présente sur toutes les pages.
 - N2 : Tous les éléments sont cliquables : chaque fois qu'un élément est affiché dans une liste ou dans le détail d'un autre élément, il mène à sa page de détail.
-- N3 : Toutes les listes sont triées par ordre alphabétique, ou selon un autre ordre explicite et cohérent (indiqué dans le README).
+- N3 : Toutes les listes sont triées par ordre alphabétique, ou selon un autre ordre explicite et cohérent.
 - N4 : Aucune page ni aucune action (création, modification, suppression) ne provoque d'erreur serveur ou de page blanche lors d'une utilisation normale.
